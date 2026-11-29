@@ -258,6 +258,42 @@ function deckMaterial() {
   if (!_deck) { _deck = new THREE.MeshPhysicalMaterial({ map: texT("tex/deck_tablas.jpg", true, 0.3, 0.3, 0), roughness: 0.6, color: new THREE.Color(0.82, 0.7, 0.58), clearcoat: 0.25, clearcoatRoughness: 0.4, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }); if (texCache.has("tex/Nogal_vertical_4K_Relieve.jpg") || true) { _deck.bumpMap = texT("tex/deck_tablas_relieve.jpg", false, 0.3, 0.3, 0); _deck.bumpScale = 2.5; } }
   return _deck;
 }
+// --- portátil: teclado horizontal y pantalla ocupando exactamente su superficie
+const laptopParts = { keys: null, screen: null };
+function fitImageToQuad(mesh, vDir, url, emissive, facing) {
+  mesh.updateMatrixWorld(true);
+  const g = mesh.geometry, pos = g.attributes.position, n = pos.count;
+  const wp = []; const c = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { const p = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld); wp.push(p); c.add(p); }
+  c.divideScalar(n);
+  // normal de la superficie
+  const nrm = new THREE.Vector3().subVectors(wp[1], wp[0]).cross(new THREE.Vector3().subVectors(wp[2], wp[0])).normalize();
+  if (facing && nrm.dot(facing) < 0) nrm.negate();   // la cara visible mira al usuario (sin imagen en espejo)
+  const v = vDir.clone().addScaledVector(nrm, -vDir.dot(nrm)).normalize();
+  let u = new THREE.Vector3().crossVectors(v, nrm).normalize();
+  let umin = Infinity, umax = -Infinity, vmin = Infinity, vmax = -Infinity;
+  for (const p of wp) { const d = p.clone().sub(c); const a = d.dot(u), b = d.dot(v); umin = Math.min(umin, a); umax = Math.max(umax, a); vmin = Math.min(vmin, b); vmax = Math.max(vmax, b); }
+  const uv = new Float32Array(n * 2);
+  wp.forEach((p, i) => { const d = p.clone().sub(c); uv[i * 2] = (d.dot(u) - umin) / (umax - umin); uv[i * 2 + 1] = (d.dot(v) - vmin) / (vmax - vmin); });
+  g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  const t = new THREE.TextureLoader().load(url); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  const m = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material).clone();
+  m.map = t; m.color.set(0xffffff);
+  if (emissive) { m.emissiveMap = t; m.emissive = new THREE.Color(1, 1, 1); m.emissiveIntensity = 0.6; } else { m.emissiveMap = null; m.emissive = new THREE.Color(0, 0, 0); }
+  mesh.material = m;
+  return { c, nrm };
+}
+function setupLaptop() {
+  const { keys, screen } = laptopParts;
+  if (!keys || !screen) return;
+  const kc = new THREE.Box3().setFromObject(keys).getCenter(new THREE.Vector3());
+  const sc = new THREE.Box3().setFromObject(screen).getCenter(new THREE.Vector3());
+  // teclado: la parte superior de la imagen (fila esc) mira hacia la bisagra de la pantalla
+  const toScreen = sc.clone().sub(kc); toScreen.y = 0; toScreen.normalize();
+  fitImageToQuad(keys, toScreen, "tex/teclado_recto.jpg", false, new THREE.Vector3(0, 1, 0));
+  // pantalla: arriba es arriba y la cara visible mira hacia el teclado
+  fitImageToQuad(screen, new THREE.Vector3(0, 1, 0), "tex/pantalla_bake.jpg", true, kc.clone().sub(sc));
+}
 let _concrete = null;
 const planterMeshes = [];
 function concreteMaterial() {   // jardinera de concreto junto a la habitación
@@ -489,7 +525,8 @@ function planterInterior(seed) {
     for (let x = box.min.x; x <= box.max.x; x += 0.32) for (let z = box.min.z; z <= box.max.z; z += 0.32) {
       const p = new THREE.Vector3(x, 0, z);
       const d = p.clone().sub(W0).dot(EASTd);
-      if (d < 0.75) continue;                                  // fuera de la habitación, sin que las hojas atraviesen el muro
+      const dc = p.clone().sub(M(54095, 3886, 4400)).dot(EASTd);
+      if (dc < 3.35 || dc > 3.85) continue;                     // solo el interior de la jardinera (entre sus dos bordes)
       // dentro del borde: tiene que haber muro de jardinera a ambos lados en la dirección este
       const rc = new THREE.Raycaster(new THREE.Vector3(x, 0.5, z), EASTd, 0, 2.5);
       if (!rc.intersectObjects(planterMeshes, false).length) continue;
@@ -515,16 +552,26 @@ function plantAt(dir, file, spots, targetH) {
       const n = ((o.material && o.material.name) || o.name || "").toLowerCase();
       o.material = bark && /branch/.test(n) ? bark : trunk && /(trunk|bark|stem)/.test(n) && !/leav/.test(n) ? trunk : leaf;
       o.castShadow = true; o.receiveShadow = true; } });
-    const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3());
-    const s0 = targetH / Math.max(size.y, 1e-3);
+    // cada archivo trae varias plantas en fila: se usa UNA planta (una variante) por punto
+    const variants = [];
+    if (dir === "island_tree_02") variants.push(obj);
+    else obj.traverse(o => { if (o.isMesh) variants.push(o); });
     const list = typeof spots === "function" ? spots() : spots;
-    list.forEach(([base, e, n, k, rot, yRange, fallbackY]) => {
-      const c = obj.clone();
+    list.forEach(([base, e, n, k, rot, yRange, fallbackY], idx) => {
+      const src = variants[idx % variants.length];
+      src.updateMatrixWorld(true);
+      const c = src === obj ? obj.clone() : new THREE.Mesh(src.geometry.clone().applyMatrix4(src.matrixWorld), src.material);
+      c.castShadow = c.receiveShadow = true;
+      const size = new THREE.Box3().setFromObject(c).getSize(new THREE.Vector3());
+      const s0 = targetH / Math.max(size.y, 1e-3);
       c.scale.setScalar(s0 * k);
       const b2 = new THREE.Box3().setFromObject(c), ctr = b2.getCenter(new THREE.Vector3());
       c.position.sub(new THREE.Vector3(ctr.x, b2.min.y, ctr.z));
       const g = new THREE.Group(); g.add(c);
       g.position.copy(base).addScaledVector(EASTd, e).addScaledVector(NORTHd, n);
+      // NUNCA dentro de la habitación ni del baño (perímetro + margen para el follaje)
+      { const rc0 = M(54095, 3886, 4400), dp = g.position.clone().sub(rc0); const pe = dp.dot(EASTd), pn = dp.dot(NORTHd);
+        if (pe < 3.3 && pe > -4.9 && pn > -3.2 && pn < 3.2) return; }
       const [lo, hi] = yRange || [-3.6, -2.0];
       let y = surfaceY(g.position.x, g.position.z, lo, hi);
       if (y === null && fallbackY !== undefined) y = fallbackY;
@@ -552,7 +599,7 @@ function plantAt(dir, file, spots, targetH) {
   // jardinera de concreto junto a la habitación (ventana este): arbustos y helechos
   plantAt("shrub_02", "shrub_02_2k.fbx", planterInterior(0), 1.35);
   plantAt("shrub_04", "shrub_04_2k.fbx", planterInterior(1), 1.4);
-  plantAt("fern_02", "fern_02_2k.fbx", planterInterior(2), 0.9);
+  plantAt("fern_02", "fern_02_2k.fbx", planterInterior(2), 0.7);
   plantAt("shrub_01", "shrub_01_2k.fbx", planterSpots(0), 0.9);
   plantAt("shrub_02", "shrub_02_2k.fbx", planterSpots(1), 1.1);
   plantAt("shrub_04", "shrub_04_2k.fbx", planterSpots(2), 1.2);
@@ -585,18 +632,7 @@ loader.load("habitacion.glb", (gltf) => {
       // borde del pasillo exterior (visto por la ventana): madera
       const onm = (o.name || "") + " " + (o.parent?.name || "");
       // portátil: la imagen del teclado y de la pantalla cubre la superficie UNA vez (no en mosaico)
-      ml.forEach(m => {
-        if (m.map && /^Material[14] - Mueble TV/.test(m.name || "") || (m.map && m.map.image && /teclado_bake|pantalla_bake/.test(m.map.source?.data?.src || ""))) {
-          const uv = o.geometry.attributes.uv; if (!uv) return;
-          let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
-          for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
-          const t = m.map;   // ya es una copia propia de este material: se ajusta en sitio
-          t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.rotation = 0;
-          t.repeat.set(1 / (u1 - u0), 1 / (v1 - v0)); t.offset.set(-u0 / (u1 - u0), -v0 / (v1 - v0));
-          t.anisotropy = 16; if (t.image) t.needsUpdate = true;
-          if (m.emissiveMap) m.emissiveMap = t;
-        }
-      });
+      ml.forEach(m => { if (/^Material1 - Mueble TV/.test(m.name || "")) laptopParts.keys = o; if (/^Material4 - Mueble TV/.test(m.name || "")) laptopParts.screen = o; });
       // pasillo exterior: losa genérica y borde en madera (detrás de los pisos interiores coplanares)
       if (/100.mm.*borde/i.test(onm)) { o.material = Array.isArray(o.material) ? o.material.map(() => concreteMaterial()) : concreteMaterial(); planterMeshes.push(o); }
       else if (/Suelo.gen/i.test(onm)) o.material = Array.isArray(o.material) ? o.material.map(() => deckMaterial()) : deckMaterial();
@@ -613,6 +649,7 @@ loader.load("habitacion.glb", (gltf) => {
   setupDoor();
   setupBathroom();
   setupGarden(root);
+  setupLaptop();
   roomReady();
   applyLighting();
   ready = true;
