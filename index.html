@@ -13,87 +13,101 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --cream:#f3ede2; --forest:#1c251b; --clay:#b5653f; --glass:rgba(22,26,20,.62); }
+  :root { --cream:#f6f1e7; --ink:#1d221b; --clay:#c0714a; --chip:rgba(24,26,22,.74); --chip-on:rgba(246,241,231,.96); --line:rgba(246,241,231,.16); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: #111; color: var(--cream); font-family: "Manrope", system-ui, sans-serif; overflow: hidden; touch-action: none; }
-  canvas { display: block; }
-  .ui { position: fixed; z-index: 5; }
-  .glass { background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(243,237,226,.14); border-radius: 16px; }
-  .top { top: max(14px, env(safe-area-inset-top)); left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none; }
-  .top > * { pointer-events: auto; }
-  .brand { padding: 10px 16px; font-family: "Cormorant Garamond", serif; font-size: 1.25rem; }
-  .brand em { color: #e4d8c3; }
-  .brand small { display: block; font: 500 .62rem "Manrope"; letter-spacing: .2em; text-transform: uppercase; opacity: .7; margin-top: 2px; }
-  .seg { padding: 6px; display: flex; gap: 4px; }
-  .seg button { padding: 8px 14px; border-radius: 10px; border: 0; background: transparent; color: inherit; font: 600 .76rem "Manrope"; letter-spacing: .06em; cursor: pointer; transition: background .3s, color .3s; }
-  .seg button.on { background: var(--cream); color: var(--forest); }
-  .right { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
-
-  #start { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; background: radial-gradient(ellipse at center, rgba(20,24,18,.55), rgba(10,12,9,.85)); cursor: pointer; transition: opacity .5s; }
-  #start.hide { opacity: 0; pointer-events: none; }
-  .card { max-width: 440px; padding: 28px 30px; text-align: center; }
-  .card h1 { font: 400 2.3rem "Cormorant Garamond", serif; margin-bottom: 6px; }
-  .card p { color: rgba(243,237,226,.75); font-size: .9rem; line-height: 1.6; }
-  .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; text-align: left; margin: 18px 0 20px; font-size: .84rem; }
-  kbd { font: 600 .72rem "Manrope"; padding: 3px 7px; border-radius: 6px; border: 1px solid rgba(243,237,226,.35); white-space: nowrap; }
-  .go { display: inline-block; padding: 12px 22px; border-radius: 12px; background: var(--cream); color: var(--forest); font: 600 .85rem "Manrope"; letter-spacing: .06em; }
-  #bar { width: 100%; height: 4px; border-radius: 4px; background: rgba(243,237,226,.15); margin-top: 18px; overflow: hidden; }
-  #bar i { display: block; height: 100%; width: 0; background: var(--clay); transition: width .2s; }
-  #load { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-top: 8px; }
-
-  #cross { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255,255,255,.7); z-index: 4; pointer-events: none; opacity: 0; transition: opacity .3s; }
-  body.locked #cross { opacity: 1; }
-  .hud { left: 14px; bottom: max(14px, env(safe-area-inset-bottom)); padding: 10px 14px; font-size: .72rem; letter-spacing: .04em; color: rgba(243,237,226,.8); }
-  @media (hover: none) { .hud { display: none; } }
-
-  /* controles táctiles */
-  #joy { position: fixed; left: 24px; bottom: max(28px, env(safe-area-inset-bottom)); width: 130px; height: 130px; border-radius: 50%; border: 1px solid rgba(243,237,226,.35); background: rgba(22,26,20,.35); z-index: 6; display: none; }
-  #joy i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(243,237,226,.75); }
-  @media (hover: none) { #joy { display: block; } }
-
-  /* ---------- adaptable: escritorio, tableta y móvil ---------- */
+  html, body { height: 100%; background: #14130f; color: var(--cream); font-family: "Manrope", system-ui, -apple-system, sans-serif; overflow: hidden; touch-action: none; }
   body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-  .row { display: flex; gap: 8px; align-items: flex-start; }
-  .more { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
-  .compact-only { display: none !important; }
-  .touch-only { display: none; }
-  @media (hover: none) { .touch-only { display: inline; } .keys.touch-only { display: grid; } .desk-only, .keys.desk-only { display: none; } }
-  .seg button:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
-  .hud { max-width: calc(100vw - 28px); }
-  .card { width: calc(100vw - 32px); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: auto; }
-  #joy { left: max(24px, env(safe-area-inset-left)); }
-  /* panel de luz (lil-gui) */
-  body .lil-gui.autoPlace { top: 96px; left: 14px; right: auto; max-height: calc(100vh - 170px); overflow: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; z-index: 7; }
-  #toast { left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 70px); transform: translateX(-50%); max-width: calc(100vw - 28px); overflow: hidden; text-overflow: ellipsis; padding: 8px 14px; font-size: .72rem; letter-spacing: .08em; opacity: 0; transition: opacity .4s; pointer-events: none; white-space: nowrap; }
-  #toast.on { opacity: 1; }
+  canvas { display: block; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
+  svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .ui { position: fixed; z-index: 5; }
+  /* fondos sólidos semitransparentes (sin desenfoque: el desenfoque sobre 3D es costoso en celular) */
+  .chip { background: var(--chip); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
 
+  /* ---------- barra superior ---------- */
+  .top { top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none; }
+  .top > * { pointer-events: auto; }
+  .brand { padding: 8px 14px; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.15rem; line-height: 1.15; white-space: nowrap; }
+  .brand em { color: #e8dcc6; }
+  .brand small { display: block; font: 600 .56rem "Manrope", system-ui; letter-spacing: .18em; text-transform: uppercase; opacity: .62; margin-top: 2px; }
+  .tools-wrap { position: relative; }
+  .tools { display: flex; gap: 2px; padding: 4px; }
+  .tool { display: flex; align-items: center; gap: 7px; height: 38px; min-width: 38px; padding: 0 12px; border-radius: 10px; font-size: .76rem; font-weight: 600; letter-spacing: .03em; transition: background .2s, color .2s, transform .1s; }
+  .tool:hover { background: rgba(246,241,231,.1); }
+  .tool:active { transform: scale(.94); }
+  .tool.on { background: var(--chip-on); color: var(--ink); }
+  .tool .moon { display: none; }
+  body.night .tool .sun { display: none; }
+  body.night .tool .moon { display: block; }
+
+  /* menús desplegables */
+  .pop { position: absolute; right: 0; top: calc(100% + 8px); padding: 6px; min-width: 230px; animation: pop .16s ease-out; }
+  .pop[hidden] { display: none; }
+  @keyframes pop { from { opacity: 0; transform: translateY(-4px); } }
+  .pop h3 { font-size: .6rem; letter-spacing: .18em; text-transform: uppercase; opacity: .55; padding: 6px 8px 6px; font-weight: 600; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .opt { display: block; width: 100%; text-align: left; padding: 9px 10px; border-radius: 10px; font-size: .8rem; font-weight: 600; transition: background .15s; }
+  .opt small { display: block; font-size: .66rem; font-weight: 500; opacity: .62; margin-top: 2px; }
+  .opt:hover { background: rgba(246,241,231,.1); }
+  .opt:active { transform: scale(.97); }
+  .opt.on { background: var(--chip-on); color: var(--ink); }
+  .opt.wide { grid-column: 1 / -1; }
+
+  /* ---------- portada ---------- */
+  #start { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; background: radial-gradient(ellipse at center, rgba(20,22,18,.45), rgba(12,12,10,.82)); transition: opacity .45s; }
+  #start.hide { opacity: 0; pointer-events: none; }
+  .card { width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 26px 26px 22px; text-align: center; border-radius: 20px; background: rgba(24,26,22,.86); }
+  .card h1 { font: 400 2.2rem "Cormorant Garamond", Georgia, serif; margin-bottom: 4px; }
+  .card p { color: rgba(246,241,231,.74); font-size: .88rem; line-height: 1.55; }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; text-align: left; margin: 16px 0 18px; font-size: .8rem; align-items: center; }
+  kbd { font: 600 .7rem "Manrope", system-ui; padding: 3px 7px; border-radius: 6px; border: 1px solid rgba(246,241,231,.3); white-space: nowrap; justify-self: start; }
+  .go { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 26px; border-radius: 12px; background: var(--cream); color: var(--ink); font-size: .88rem; font-weight: 600; letter-spacing: .04em; transition: transform .1s, opacity .2s; }
+  .go:active { transform: scale(.96); }
+  #bar { width: 100%; height: 3px; border-radius: 3px; background: rgba(246,241,231,.14); margin-top: 18px; overflow: hidden; }
+  #bar i { display: block; height: 100%; width: 0; background: var(--clay); transition: width .25s; }
+  #load { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; opacity: .62; margin-top: 8px; }
+  .touch-only { display: none; }
+  @media (hover: none) { .keys.touch-only { display: grid; } .desk-only { display: none !important; } }
+
+  /* ---------- en la escena ---------- */
+  #cross { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255,255,255,.75); z-index: 4; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  body.locked #cross { opacity: 1; }
+  .hud { left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom)); padding: 8px 14px; font-size: .72rem; letter-spacing: .03em; color: rgba(246,241,231,.85); white-space: nowrap; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity .6s; pointer-events: none; }
+  .hud.on { opacity: 1; }
+  #toast { left: 50%; top: calc(max(12px, env(safe-area-inset-top)) + 60px); transform: translateX(-50%); max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; padding: 8px 14px; font-size: .72rem; letter-spacing: .05em; opacity: 0; transition: opacity .4s; pointer-events: none; white-space: nowrap; }
+  #toast.on { opacity: 1; }
+  .hint { padding: 8px 14px; font-size: .76rem; letter-spacing: .04em; }
+
+  /* joystick táctil */
+  #joy { position: fixed; left: max(22px, env(safe-area-inset-left)); bottom: max(26px, env(safe-area-inset-bottom)); width: 124px; height: 124px; border-radius: 50%; border: 1.5px solid rgba(246,241,231,.38); background: rgba(24,26,22,.28); z-index: 6; display: none; }
+  #joy i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(246,241,231,.82); box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+  @media (hover: none) { #joy { display: block; } .hud { display: none; } }
+
+  /* panel de luz (lil-gui) */
+  body .lil-gui.autoPlace { top: calc(max(12px, env(safe-area-inset-top)) + 58px); left: max(12px, env(safe-area-inset-left)); right: auto; width: 270px; max-height: calc(100vh - 90px); overflow: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; z-index: 7; border-radius: 12px; }
+
+  /* ---------- pantallas pequeñas (celular) ---------- */
   @media (max-width: 760px), (max-height: 500px) {
-    .compact-only { display: inline-block !important; }
-    .txt { display: none; }
-    .top { top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); gap: 8px; }
-    .brand { padding: 7px 12px; font-size: 1.02rem; line-height: 1.1; white-space: nowrap; }
+    .tool .lbl { display: none; }
+    .tool { padding: 0; width: 40px; height: 40px; justify-content: center; }
+    .brand { font-size: 1rem; padding: 7px 12px; }
     .hud { display: none; }
-    .brand small { font-size: .52rem; letter-spacing: .14em; }
-    .seg { padding: 4px; gap: 2px; border-radius: 14px; }
-    .seg button { padding: 8px 11px; min-height: 38px; min-width: 38px; font-size: .74rem; }
-    .more { display: none; }
-    body.menu-open .more { display: flex; }
-    #presets { max-width: min(300px, calc(100vw - 20px)) !important; }
-    .card { padding: 22px 20px; }
-    .card h1 { font-size: 1.9rem; }
-    .keys { margin: 14px 0 16px; font-size: .8rem; }
-    body .lil-gui.autoPlace { top: auto; left: 8px; right: 8px; width: auto; bottom: max(8px, env(safe-area-inset-bottom)); max-height: 56vh; --input-font-size: 16px; }
+    body .lil-gui.autoPlace { top: auto; left: 8px; right: 8px; width: auto; bottom: max(8px, env(safe-area-inset-bottom)); max-height: 52vh; --input-font-size: 16px; }
+    .pop { min-width: 0; width: min(300px, calc(100vw - 24px)); }
   }
-  /* móvil en horizontal: el panel de luz va a la derecha, el joystick queda libre */
+  @media (max-width: 480px) { .brand small, .brand .bh { display: none; } .brand { padding: 7px 11px; } .top { gap: 6px; } .tools { padding: 3px; gap: 0; } .tool { width: 36px; height: 38px; } }
   @media (max-height: 500px) and (orientation: landscape) {
-    body .lil-gui.autoPlace { top: calc(max(10px, env(safe-area-inset-top)) + 56px); bottom: auto; left: auto; right: max(8px, env(safe-area-inset-right)); width: 290px; max-height: calc(100vh - 76px); }
     .brand small { display: none; }
-    .card h1 { font-size: 1.6rem; margin-bottom: 2px; }
-    .card p { font-size: .82rem; line-height: 1.45; }
-    .keys { margin: 10px 0 12px; gap: 6px 12px; }
-    #joy { width: 112px; height: 112px; bottom: max(18px, env(safe-area-inset-bottom)); }
+    body .lil-gui.autoPlace { top: calc(max(10px, env(safe-area-inset-top)) + 54px); bottom: auto; left: auto; right: max(8px, env(safe-area-inset-right)); width: 280px; max-height: calc(100vh - 70px); }
+    .card { padding: 18px 22px; }
+    .card h1 { font-size: 1.6rem; }
+    .card p { font-size: .8rem; line-height: 1.4; }
+    .keys { margin: 10px 0 12px; gap: 5px 12px; }
+    .pop { max-height: calc(100vh - 70px); overflow: auto; }
+    #joy { width: 108px; height: 108px; bottom: max(16px, env(safe-area-inset-bottom)); }
   }
-  @media (max-width: 380px) { .brand small { display: none; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 <script type="importmap">
 { "imports": {
@@ -105,27 +119,61 @@
 </head>
 <body>
 <div class="ui top">
-  <div class="brand glass">Hacienda <em>Namay</em><small>Módulo 2 · Habitación grupal</small></div>
-  <div class="right">
-    <div class="row">
-      <div class="seg glass" id="daynight"><button data-v="dia" class="on" aria-label="Día">☀<span class="txt"> Día</span></button><button data-v="noche" aria-label="Noche">☾<span class="txt"> Noche</span></button></div>
-      <div class="seg glass"><button id="lightBtn" class="on" aria-label="Panel de luz">⚙<span class="txt"> Ajustar luz</span></button><button id="fsBtn" class="compact-only" aria-label="Pantalla completa" hidden>⛶</button><button id="menuBtn" class="compact-only" aria-label="Ambientes y calidad">☰</button></div>
+  <div class="brand chip"><span class="bh">Hacienda </span><em>Namay</em><small>Módulo 2 · Habitación grupal</small></div>
+  <div class="tools-wrap">
+    <nav class="tools chip" aria-label="Controles del recorrido">
+      <button type="button" class="tool" id="dayBtn" title="Día / noche (N)" aria-label="Cambiar a noche">
+        <svg class="i sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <span class="lbl" id="dayLbl">Día</span>
+      </button>
+      <button type="button" class="tool" data-pop="ambPop" title="Ambientes de luz (1-6)" aria-label="Ambientes de luz">
+        <svg class="i" viewBox="0 0 24 24"><path d="M17 18a5 5 0 0 0-10 0M12 2v7M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 6l4-4 4 4"/></svg>
+        <span class="lbl">Ambiente</span>
+      </button>
+      <button type="button" class="tool" data-pop="qPop" title="Calidad (M)" aria-label="Calidad de imagen">
+        <svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/></svg>
+        <span class="lbl" id="qLbl">Calidad</span>
+      </button>
+      <button type="button" class="tool" id="lightBtn" title="Panel de luz (L)" aria-label="Panel de luz">
+        <svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+        <span class="lbl">Luz</span>
+      </button>
+      <button type="button" class="tool" id="fsBtn" title="Pantalla completa" aria-label="Pantalla completa" hidden>
+        <svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      </button>
+      <button type="button" class="tool" id="helpBtn" title="Ayuda" aria-label="Ver controles">
+        <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.6-2.8 2.6M12 16.8h.01"/></svg>
+      </button>
+    </nav>
+    <div class="pop chip" id="ambPop" hidden>
+      <h3>Ambiente de luz</h3>
+      <div class="grid2" id="presets">
+        <button type="button" class="opt" data-p="manana">Mañana<small>7:20 · luz suave</small></button>
+        <button type="button" class="opt" data-p="mediodia">Mediodía<small>12:00 · sol alto</small></button>
+        <button type="button" class="opt" data-p="tarde">Tarde<small>16:35 · cálida</small></button>
+        <button type="button" class="opt" data-p="atardecer">Atardecer<small>17:35 · dorada</small></button>
+        <button type="button" class="opt" data-p="noche">Noche<small>lámparas encendidas</small></button>
+        <button type="button" class="opt" data-p="celosia">Sol por la celosía<small>sombras en el piso</small></button>
+      </div>
     </div>
-    <div class="more">
-      <div class="seg glass" id="quality"><button data-v="ultra">Ultra</button><button data-v="alta">Alta</button><button data-v="ligera">Ligera</button></div>
-      <div class="seg glass" id="presets" style="flex-wrap:wrap;max-width:260px;justify-content:flex-end">
-        <button data-p="manana">Mañana</button><button data-p="mediodia">Mediodía</button><button data-p="tarde">Tarde</button><button data-p="atardecer">Atardecer</button><button data-p="noche">Noche</button><button data-p="celosia">☀ Sol por la celosía</button>
+    <div class="pop chip" id="qPop" hidden>
+      <h3>Calidad de imagen</h3>
+      <div id="quality">
+        <button type="button" class="opt" data-v="ligera">Ligera<small>Rápida · celulares y portátiles</small></button>
+        <button type="button" class="opt" data-v="alta">Alta<small>Sombras de contacto y destellos</small></button>
+        <button type="button" class="opt" data-v="ultra">Ultra<small>Máxima nitidez · PC potente</small></button>
       </div>
     </div>
   </div>
 </div>
-<div class="ui hud glass">W / ↑ avanzar · S / ↓ retroceder · ← → girar · A D paso lateral · Shift correr · E abrir puerta · R volver al suelo · L panel de luz · N día/noche · M calidad · 1-6 ambientes · Esc soltar ratón</div>
-<div class="ui glass" id="toast"></div>
+<div class="ui hud chip" id="hud">W A S D caminar · ratón mirar · Shift correr · E puerta · N noche · L luz · M calidad · Esc soltar</div>
+<div class="ui chip" id="toast"></div>
 <div id="cross"></div>
 <div id="joy"><i></i></div>
 
 <div id="start">
-  <div class="card glass">
+  <div class="card chip">
     <h1>Recorrido 3D</h1>
     <p>Camina libremente por la habitación grupal y el baño del Hotel Hacienda Namay.</p>
     <div class="keys desk-only">
@@ -140,7 +188,7 @@
       <kbd>Tocar</kbd><span>la puerta del baño: abrir o cerrar</span>
       <kbd>☰</kbd><span>ambientes de luz y calidad</span>
     </div>
-    <span class="go" id="go">Cargando…</span>
+    <button type="button" class="go" id="go">Cargando…</button>
     <div id="bar"><i></i></div>
     <div id="load">Preparando la habitación</div>
   </div>
@@ -149,6 +197,7 @@
 <script type="module">
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
@@ -176,9 +225,9 @@ const TOUCH = matchMedia("(hover: none) and (pointer: coarse)").matches;
 const MOBILE = TOUCH || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 const QUALITY = {
   // ultra: supermuestreo (se dibuja por encima de la resolución de la pantalla), sombras 8K y oclusión con más muestras
-  ultra:  { pr: Math.min(devicePixelRatio * 1.75, 3),  shadow: 8192, composer: true,  ao: 24, label: "Calidad ultra" },
-  alta:   { pr: Math.min(devicePixelRatio * 1.25, 2),  shadow: 4096, composer: true,  ao: 16, label: "Calidad alta" },
-  ligera: { pr: Math.min(devicePixelRatio, 1.5),       shadow: 2048, composer: false, ao: 0,  label: "Calidad ligera" }
+  ultra:  { pr: Math.min(devicePixelRatio * 1.5, 3),   shadow: 8192, composer: true,  ao: 16, label: "Calidad ultra" },
+  alta:   { pr: Math.min(devicePixelRatio, 1.5),       shadow: 4096, composer: true,  ao: 8,  label: "Calidad alta" },
+  ligera: { pr: Math.min(devicePixelRatio, 1.3),       shadow: 2048, composer: false, ao: 0,  label: "Calidad ligera" }
 };
 let quality = MOBILE ? "ligera" : "alta";
 { const qq = new URLSearchParams(location.search).get("calidad"); if (QUALITY[qq]) quality = qq; }
@@ -195,6 +244,9 @@ renderer.toneMapping = THREE.AgXToneMapping;
 renderer.toneMappingExposure = 1.15;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;   // sombras nítidas con borde suave (dibujan la celosía)
+// sombras estáticas: el mapa de sombras solo se vuelve a calcular cuando algo cambia (luz, puerta, carga de un modelo)
+renderer.shadowMap.autoUpdate = false;
+let shadowDirty = true;
 document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -320,13 +372,25 @@ function shrinkMaterialMaps(m) {
 const texLoader = new THREE.TextureLoader();
 const bumped = [], allMats = [];
 const texCache = new Map();   // url -> { tex, clones: [] }
+// texturas: primero la versión ligera (tex/m, 1024 px) para entrar rápido; en ordenador se cambian luego por las de 2K
 function tex(url) {
   if (!texCache.has(url)) {
-    const entry = { clones: [], loaded: false };
-    entry.tex = texLoader.load(url, () => { shrink(entry.tex); entry.loaded = true; entry.clones.forEach(c => c.needsUpdate = true); });
+    const entry = { clones: [], loaded: false, url, hd: false };
+    const light = url.startsWith("tex/") ? url.replace("tex/", "tex/m/") : url;
+    entry.tex = texLoader.load(light, () => { shrink(entry.tex); entry.loaded = true; entry.clones.forEach(c => c.needsUpdate = true); },
+      undefined, () => { if (light !== url) texLoader.load(url, t => { entry.tex.image = t.image; shrink(entry.tex); entry.loaded = true; entry.hd = true; entry.clones.forEach(c => c.needsUpdate = true); }); });
     texCache.set(url, entry);
   }
   return texCache.get(url);
+}
+// sube las texturas a 2K poco a poco (de una en una, sin frenar el recorrido); no en móvil ni en calidad ligera
+let hdStarted = false;
+function upgradeTextures() {
+  if (hdStarted || MOBILE || quality === "ligera") return; hdStarted = true;
+  const list = [...texCache.values()].filter(e => !e.hd && e.url.startsWith("tex/"));
+  const next = () => { const e = list.shift(); if (!e) return;
+    new THREE.TextureLoader().load(e.url, t => { e.tex.image = t.image; e.hd = true; e.tex.needsUpdate = true; e.clones.forEach(c => c.needsUpdate = true); setTimeout(next, 120); }, undefined, () => setTimeout(next, 120)); };
+  next(); next();
 }
 function texT(url, srgb, ru, rv, rotDeg) {
   const e = tex(url);
@@ -363,6 +427,8 @@ function deckMaterial() {
 }
 // --- portátil: teclado horizontal y pantalla ocupando exactamente su superficie
 const laptopParts = { keys: null, screen: null };
+// vértices del primer triángulo real (los modelos comprimidos reordenan los vértices)
+function firstTri(g) { const i = g.index; return i ? [i.getX(0), i.getX(1), i.getX(2)] : [0, 1, 2]; }
 function fitImageToQuad(mesh, vDir, url, emissive, facing) {
   mesh.updateMatrixWorld(true);
   const g = mesh.geometry, pos = g.attributes.position, n = pos.count;
@@ -370,7 +436,8 @@ function fitImageToQuad(mesh, vDir, url, emissive, facing) {
   for (let i = 0; i < n; i++) { const p = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld); wp.push(p); c.add(p); }
   c.divideScalar(n);
   // normal de la superficie
-  const nrm = new THREE.Vector3().subVectors(wp[1], wp[0]).cross(new THREE.Vector3().subVectors(wp[2], wp[0])).normalize();
+  const [ta, tb, tc] = firstTri(g);
+  const nrm = new THREE.Vector3().subVectors(wp[tb], wp[ta]).cross(new THREE.Vector3().subVectors(wp[tc], wp[ta])).normalize();
   if (facing && nrm.dot(facing) < 0) nrm.negate();   // la cara visible mira al usuario (sin imagen en espejo)
   const v = vDir.clone().addScaledVector(nrm, -vDir.dot(nrm)).normalize();
   let u = new THREE.Vector3().crossVectors(v, nrm).normalize();
@@ -582,9 +649,10 @@ function setupBathroom() {
   if (mirrorMesh) {
     mirrorMesh.updateMatrixWorld(true);
     const g = mirrorMesh.geometry, p = g.attributes.position;
-    const a = new THREE.Vector3().fromBufferAttribute(p, 0).applyMatrix4(mirrorMesh.matrixWorld);
-    const b = new THREE.Vector3().fromBufferAttribute(p, 1).applyMatrix4(mirrorMesh.matrixWorld);
-    const c3 = new THREE.Vector3().fromBufferAttribute(p, 2).applyMatrix4(mirrorMesh.matrixWorld);
+    const [ia, ib, ic] = firstTri(g);
+    const a = new THREE.Vector3().fromBufferAttribute(p, ia).applyMatrix4(mirrorMesh.matrixWorld);
+    const b = new THREE.Vector3().fromBufferAttribute(p, ib).applyMatrix4(mirrorMesh.matrixWorld);
+    const c3 = new THREE.Vector3().fromBufferAttribute(p, ic).applyMatrix4(mirrorMesh.matrixWorld);
     const nrm = b.clone().sub(a).cross(c3.clone().sub(a)).normalize(); nrm.y = 0; nrm.normalize();
     const box = new THREE.Box3().setFromObject(mirrorMesh), ctr = box.getCenter(new THREE.Vector3());
     if (ctr.clone().addScaledVector(nrm, 0.3).distanceTo(bath) > ctr.clone().addScaledVector(nrm, -0.3).distanceTo(bath)) nrm.negate();
@@ -635,6 +703,10 @@ function matFor(name) {
 }
 
 const loader = new GLTFLoader(manager);
+// modelos comprimidos con Draco (185 MB → 16 MB): el descompresor corre en segundo plano
+const draco = new DRACOLoader().setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/libs/draco/gltf/");
+draco.preload();
+loader.setDRACOLoader(draco);
 // contexto del hotel alrededor de la habitación (terraza, módulos vecinos, cubiertas)
 // se descarga DESPUÉS de la habitación: así se puede entrar antes (sobre todo en móvil)
 function loadContext() {
@@ -658,7 +730,8 @@ function loadContext() {
   scene.add(r); r.updateMatrixWorld(true);
   r.traverse(o => { if (o.isMesh && o.castShadow) { o.geometry.computeBoundsTree(); colliders.push(o); } });
   contextReady();
-  toast("");
+  toast(""); shadowDirty = true;
+  setTimeout(upgradeTextures, 2000);
   }, undefined, err => { console.error(err); toast(""); contextReady(); });
 }
 // vegetación tropical real (Poly Haven) frente a la ventana este y a la puerta corrediza norte
@@ -760,7 +833,7 @@ async function buildPlanterGarden() {
   sg.position.copy(C0).addScaledVector(EASTd, (ew + ee) / 2).addScaledVector(NORTHd, (n0 + n1) / 2); sg.position.y = soilY;
   sg.rotation.y = Math.atan2(-EASTd.z, EASTd.x); soil.receiveShadow = true; scene.add(sg);
   // plantas tropicales reales escaneadas (Poly Haven, CC0), como en la referencia
-  const ph = id => new Promise(res => loader.load(`veg/ph/${id}/${id}.gltf`, g => {
+  const ph = id => new Promise(res => loader.load(`veg/ph/${id}.glb`, g => {
     g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true;
       const ms = Array.isArray(o.material) ? o.material : [o.material];
       ms.forEach(m => { m.side = THREE.DoubleSide; if (m.map) { m.map.anisotropy = Math.min(8, ANISO_MAX); } shrinkMaterialMaps(m); if (m.transparent || m.alphaTest > 0) { m.alphaTest = Math.max(m.alphaTest, 0.4); m.transparent = false; } m.envMapIntensity = 0.7; }); } });
@@ -811,7 +884,7 @@ async function buildPlanterGarden() {
   for (let n = n0 + 0.3; n <= n1 - 0.25; n += 1.65) {
     const l = new THREE.SpotLight(0xffc27a, 6, 2.6, 0.7, 0.6, 2);
     l.position.copy(C0).addScaledVector(EASTd, backE - 0.15).addScaledVector(NORTHd, n); l.position.y = soilY + 0.05;
-    l.target.position.copy(l.position).add(new THREE.Vector3(0, 2, 0)); scene.add(l, l.target); leds.push({ l, base: 6 });
+    l.target.position.copy(l.position).add(new THREE.Vector3(0, 2, 0)); scene.add(l, l.target); leds.push({ l, base: 6, garden: true });
   }
   applyLighting();
 }
@@ -910,7 +983,7 @@ loader.load("techo_bambu.glb", (g) => {
   const r = g.scene;
   r.position.set(-ORIGIN.x / 100, -ORIGIN.z / 100, ORIGIN.y / 100);
   r.traverse(o => { if (o.isMesh) { const mm = Array.isArray(o.material) ? o.material.map(m => matFor(m.name) || m) : (matFor(o.material.name) || o.material); o.material = mm; o.castShadow = true; o.receiveShadow = true; } });
-  scene.add(r);
+  scene.add(r); shadowDirty = true;
 });
 loader.load("habitacion.glb", (gltf) => {
   const root = gltf.scene;
@@ -957,6 +1030,7 @@ loader.load("habitacion.glb", (gltf) => {
   goBtn.textContent = "Entrar a la habitación";
   bar.style.width = "100%";
   const q = new URLSearchParams(location.search);
+  if (q.has("debug")) window.__namay = { door, get mirror() { return mirrorRefl; }, laptopParts, colliders, THREE, scene };   // solo diagnóstico
   if (q.has("auto")) {
     start.classList.add("hide");
     if (q.get("noche") !== null) setDay(false);
@@ -1077,7 +1151,7 @@ function toggleDoor() { if (!door.pivot) return; door.open = !door.open; door.ta
 // mirar algo interactivo (puerta) y tocarlo / clic / tecla E
 const pickRay = new THREE.Raycaster();
 const hintEl = document.createElement("div");
-hintEl.className = "ui glass"; hintEl.style.cssText = "left:50%;top:58%;transform:translateX(-50%);padding:8px 14px;font-size:.78rem;letter-spacing:.06em;opacity:0;transition:opacity .25s;pointer-events:none";
+hintEl.className = "ui chip hint"; hintEl.style.cssText = "left:50%;top:58%;transform:translateX(-50%);opacity:0;transition:opacity .25s;pointer-events:none";
 document.body.appendChild(hintEl);
 function lookingAtDoor(nx = 0, ny = 0) {
   if (!door.obj) return false;
@@ -1163,12 +1237,18 @@ function applyLighting() {
   });
   warm.forEach(w => w.l.intensity = w.base * (isDay ? L.lamparas : L.lamparasNoche));
   leds.forEach(w => w.l.intensity = w.base * L.led);
+  // cada luz encendida cuesta en todos los materiales: se quitan las que no aportan (focos del jardín de día; en ligera, lámparas y LED de día)
+  const lite = quality === "ligera";
+  warm.forEach(w => w.l.visible = w.l.intensity > 0.02 && !(lite && isDay));
+  leds.forEach(w => w.l.visible = w.l.intensity > 0.02 && !(w.garden && isDay) && !(lite && isDay));
+  shadowDirty = true;
   bulbs.forEach(b => b.visible = !isDay || L.lamparas > 1.5);
   sky.visible = isDay;
   scene.background = isDay ? null : new THREE.Color(0x070b16);
   renderer.toneMappingExposure = L.exposicion * (isDay ? 1 : 0.8);
   bloom.threshold = isDay ? 0.92 : 0.88;
-  document.querySelectorAll("#daynight button").forEach(x => x.classList.toggle("on", (x.dataset.v === "dia") === isDay));
+  document.body.classList.toggle("night", !isDay);
+  { const dl = document.getElementById("dayLbl"); if (dl) dl.textContent = isDay ? "Día" : "Noche"; document.getElementById("dayBtn")?.setAttribute("aria-label", isDay ? "Cambiar a noche" : "Cambiar a día"); }
   gtao.blendIntensity = L.oclusion;
   sun.shadow.radius = L.sombraSuave;
   bloom.strength = isDay ? L.brillo : L.brillo * 1.2;
@@ -1180,7 +1260,6 @@ function applyLighting() {
 }
 function setDay(day) {
   isDay = day; applyLighting();
-  document.querySelectorAll("#daynight button").forEach(x => { if ((x.dataset.v === "dia") === day) x.classList.add("on"); else x.classList.remove("on"); });
 }
 setDay(true);
 
@@ -1213,16 +1292,31 @@ fCam.add(L, "grano", 0, 0.12, 0.002).name("Grano de película").onChange(applyLi
 fCam.add(L, "vineta", 0, 0.8, 0.01).name("Viñeta").onChange(applyLighting);
 gui.add({ reset() { Object.assign(L, DEFAULTS); gui.controllersRecursive().forEach(c => c.updateDisplay()); applyLighting(); } }, "reset").name("↺ Restablecer");
 fInt.close(); fCam.close();
-if (matchMedia("(max-width: 760px), (max-height: 500px)").matches) { fSol.close(); gui.hide(); document.getElementById("lightBtn").classList.remove("on"); }   // en pantallas pequeñas el panel empieza cerrado
-// botón visible para mostrar/ocultar el panel, tecla L, y ambientes predefinidos
+fSol.close(); gui.hide();   // el panel de luz empieza cerrado (se abre con el botón o la tecla L)
+
+// ---------- botones de la barra ----------
 const lightBtn = document.getElementById("lightBtn");
+function closePops(except) {
+  document.querySelectorAll(".pop").forEach(p => { if (p.id !== except) p.hidden = true; });
+  document.querySelectorAll("[data-pop]").forEach(b => b.classList.toggle("on", b.dataset.pop === except && !document.getElementById(except).hidden));
+}
 function showPanel(v) {
-  v ? gui.show() : gui.hide(); lightBtn.classList.toggle("on", v);
-  if (v && document.pointerLockElement) document.exitPointerLock();
-  if (v) { document.body.classList.remove("menu-open"); document.getElementById("menuBtn").classList.remove("on"); }
+  v ? gui.show() : gui.hide(); lightBtn.classList.toggle("on", v); lightBtn.setAttribute("aria-pressed", v);
+  if (v) { closePops(); if (document.pointerLockElement) document.exitPointerLock(); }
 }
 lightBtn.onclick = e => { e.stopPropagation(); showPanel(gui._hidden); };
-addEventListener("keydown", e => { if (e.code === "KeyL") showPanel(gui._hidden); });
+addEventListener("keydown", e => { if (e.code === "KeyL") showPanel(gui._hidden); if (e.code === "Escape") { closePops(); } });
+document.querySelectorAll("[data-pop]").forEach(b => b.onclick = e => {
+  e.stopPropagation();
+  const p = document.getElementById(b.dataset.pop), open = p.hidden;
+  closePops(); p.hidden = !open; b.classList.toggle("on", open);
+  if (open) { showPanel(false); if (document.pointerLockElement) document.exitPointerLock(); }
+});
+// tocar o hacer clic fuera de un menú lo cierra
+addEventListener("pointerdown", e => { if (!e.target.closest(".pop, [data-pop]")) closePops(); }, true);
+// tras pulsar un botón se le quita el foco: así Espacio/Intro no lo vuelven a activar mientras se camina
+document.addEventListener("click", e => { const b = e.target.closest("button"); if (b && e.detail > 0) b.blur(); });
+
 const PRESETS = {
   manana:    { day: true, celosia: false,  hora: 7.4, mes: 6, sol: 32, ambiente: 0.5, ventanas: 0.5, cielo: 1.0, temperatura: 5200, exposicion: 1.2, lamparas: 0.6 },
   mediodia:  { day: true, celosia: false,  hora: 12.0, mes: 6, sol: 26, ambiente: 0.6, ventanas: 0.6, cielo: 1.2, temperatura: 6000, exposicion: 1.05, lamparas: 0.4 },
@@ -1231,37 +1325,38 @@ const PRESETS = {
   noche:     { day: false, lamparasNoche: 3, exposicion: 1.15, celosia: false },
   celosia:   { day: true, celosia: true, celosiaElev: 24, orientacion: 0, sol: 34, ambiente: 0.45, ventanas: 0.45, temperatura: 5000, exposicion: 1.15 }
 };
+function markPreset(k) { document.querySelectorAll("#presets button").forEach(x => x.classList.toggle("on", x.dataset.p === k)); }
 document.querySelectorAll("#presets button").forEach(b => b.onclick = e => {
   e.stopPropagation();
   const p = PRESETS[b.dataset.p];
   Object.keys(p).forEach(k => { if (k !== "day") L[k] = p[k]; });
   gui.controllersRecursive().forEach(c => c.updateDisplay());
-  setDay(p.day);
+  setDay(p.day); markPreset(b.dataset.p); closePops();
 });
+gui.onChange(() => markPreset(null));
 ["mousedown", "pointerdown", "click", "keydown"].forEach(ev => gui.domElement.addEventListener(ev, e => e.stopPropagation()));
-document.querySelectorAll("#daynight button").forEach(b => b.onclick = (e) => { e.stopPropagation(); document.querySelectorAll("#daynight button").forEach(x => x.classList.toggle("on", x === b)); setDay(b.dataset.v === "dia"); });
-// calidad: "alta" (oclusión, destellos, antialiasing multimuestra, vidrio real) o "ligera" (móvil y equipos modestos)
+document.getElementById("dayBtn").onclick = e => { e.stopPropagation(); setDay(!isDay); markPreset(isDay ? null : "noche"); };
+
+// calidad: "ligera" (celular), "alta" (oclusión y destellos) o "ultra" (supermuestreo y sombras 8K)
 function setQuality(q, user) {
   if (!QUALITY[q]) return;
   const changed = q !== quality; quality = q;
   document.querySelectorAll("#quality button").forEach(x => x.classList.toggle("on", x.dataset.v === q));
+  document.getElementById("qLbl").textContent = { ligera: "Ligera", alta: "Alta", ultra: "Ultra" }[q];
   useComposer = QUALITY[q].composer;
   const s = Math.min(QUALITY[q].shadow, renderer.capabilities.maxTextureSize);
   if (QUALITY[q].ao) gtao.updateGtaoMaterial({ samples: QUALITY[q].ao });
   if (sun.shadow.mapSize.x !== s) { sun.shadow.mapSize.set(s, s); sun.shadow.map?.dispose(); sun.shadow.map = null; }
   if (changed) applyTransmission();
   prScale = 1; applyPixelRatio();
+  applyLighting(); shadowDirty = true;
+  if (user && q !== "ligera") upgradeTextures();
   if (user) { try { localStorage.setItem("namay-calidad", q); } catch (e) {} toast(QUALITY[q].label); setTimeout(() => toast(""), 1400); }
 }
-document.querySelectorAll("#quality button").forEach(b => b.onclick = (e) => { e.stopPropagation(); setQuality(b.dataset.v, true); });
+document.querySelectorAll("#quality button").forEach(b => b.onclick = (e) => { e.stopPropagation(); setQuality(b.dataset.v, true); closePops(); });
 setQuality(quality);
 
-// móvil: menú de ambientes/calidad y pantalla completa
-const menuBtn = document.getElementById("menuBtn");
-menuBtn.onclick = e => { e.stopPropagation(); const open = document.body.classList.toggle("menu-open"); menuBtn.classList.toggle("on", open); if (open) showPanel(false); };
-document.querySelectorAll("#presets button, #quality button").forEach(b => b.addEventListener("click", () => {
-  if (matchMedia("(max-width: 760px), (max-height: 500px)").matches) { document.body.classList.remove("menu-open"); menuBtn.classList.remove("on"); }
-}));
+// pantalla completa (Android y ordenador; el iPhone no lo permite en el navegador)
 const fsBtn = document.getElementById("fsBtn");
 const fsEl = document.documentElement;
 if (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen) {
@@ -1270,15 +1365,25 @@ if (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen) {
     e.stopPropagation();
     const on = document.fullscreenElement || document.webkitFullscreenElement;
     if (on) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-    else (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl)?.catch?.(() => {});
+    else { const r = (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); r?.then?.(() => screen.orientation?.lock?.("landscape").catch(() => {})).catch?.(() => {}); }
   };
+  document.addEventListener("fullscreenchange", () => fsBtn.classList.toggle("on", !!document.fullscreenElement));
 }
+// ayuda: vuelve a mostrar la portada con los controles
+document.getElementById("helpBtn").onclick = e => {
+  e.stopPropagation(); closePops(); showPanel(false);
+  if (document.pointerLockElement) document.exitPointerLock();
+  goBtn.textContent = "Continuar"; start.classList.remove("hide");
+};
+// recordatorio breve de los controles al entrar (ordenador)
+const hud = document.getElementById("hud");
+function flashHud() { hud.classList.add("on"); clearTimeout(flashHud.t); flashHud.t = setTimeout(() => hud.classList.remove("on"), 7000); }
 
 const start = document.getElementById("start");
 start.addEventListener("click", () => {
   if (!ready) return;
   start.classList.add("hide");
-  if (matchMedia("(hover: hover)").matches) renderer.domElement.requestPointerLock();
+  if (matchMedia("(hover: hover)").matches) { renderer.domElement.requestPointerLock(); flashHud(); }
 });
 document.addEventListener("pointerlockchange", () => {
   locked = document.pointerLockElement === renderer.domElement;
@@ -1315,7 +1420,6 @@ addEventListener("touchstart", e => {
   }
   if (ready) start.classList.add("hide");
   // al tocar la escena se cierra el menú móvil
-  if (e.target === renderer.domElement && document.body.classList.contains("menu-open")) { document.body.classList.remove("menu-open"); document.getElementById("menuBtn").classList.remove("on"); }
 }, { passive: true });
 addEventListener("touchmove", e => {
   for (const t of e.changedTouches) {
@@ -1411,7 +1515,7 @@ const TOPVIEW = new URLSearchParams(location.search).has("top");
 const PICK = new URLSearchParams(location.search).has("pick");
 const roofHide = [];   // en vista cenital de prueba se ocultan techo y cielo raso (solo visualmente; siguen dando sombra)
 if (TOPVIEW) setTimeout(() => scene.traverse(o => { if (o.isMesh) { const b = new THREE.Box3().setFromObject(o); if (b.min.y > 2.55) { o.material = Array.isArray(o.material) ? o.material.map(m => { const c = m.clone(); c.colorWrite = false; c.depthWrite = false; return c; }) : Object.assign(o.material.clone(), { colorWrite: false, depthWrite: false }); } } }), 1);
-const DEBUG = new URLSearchParams(location.search).has("debug") ? Object.assign(document.createElement("div"), { className: "ui glass", style: "left:14px;top:90px;padding:8px 12px;font-size:.8rem" }) : null;
+const DEBUG = new URLSearchParams(location.search).has("debug") ? Object.assign(document.createElement("div"), { className: "ui chip", style: "left:14px;top:90px;padding:8px 12px;font-size:.8rem" }) : null;
 if (DEBUG) document.body.appendChild(DEBUG);
 function onResize() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
@@ -1436,8 +1540,8 @@ function adaptResolution(rawDt) {
   const fps = fpsN / fpsT; fpsT = 0; fpsN = 0;
   if (!ready || !start.classList.contains("hide") || document.hidden) return;
   const minScale = quality === "alta" ? 0.6 : 0.5;
-  if (fps < 28 && prScale > minScale) { prScale = Math.max(minScale, prScale - 0.15); fpsGood = 0; applyPixelRatio(); }
-  else if (fps > 52 && prScale < 1) { if (++fpsGood >= 2) { prScale = Math.min(1, prScale + 0.1); fpsGood = 0; applyPixelRatio(); } }
+  if (fps < 40 && prScale > minScale) { prScale = Math.max(minScale, prScale - 0.15); fpsGood = 0; applyPixelRatio(); }
+  else if (fps > 56 && prScale < 1) { if (++fpsGood >= 2) { prScale = Math.min(1, prScale + 0.1); fpsGood = 0; applyPixelRatio(); } }
   else fpsGood = 0;
 }
 
@@ -1485,6 +1589,7 @@ function physics(dt) {
   }
   // puerta animada
   if (door.pivot && Math.abs(door.target - door.angle) > 1e-3) {
+    shadowDirty = true;
     door.angle += (door.target - door.angle) * Math.min(1, dt * 3.2);
     door.pivot.rotation.y = door.angle;
     // al abrir, la hoja se acerca al marco (las bisagras no se separan)
@@ -1531,6 +1636,7 @@ function render(dt, t, run) {
     for (const [px, py] of [[0, -0.25], [0, -0.45], [0.3, -0.35], [-0.25, 0.05]]) { rc2.setFromCamera(new THREE.Vector2(px, py), camera); const hs = rc2.intersectObjects(scene.children, true).filter(h => h.object.isMesh && h.object.visible && h.object !== sky && h.distance > 0.3 && !(h.object.material && h.object.material.transparent && h.object.material.opacity < 0.5)); out.push(hs.slice(0, 2).map(h => ((h.object.name || h.object.parent?.name || "?").slice(0, 34) + "@" + h.distance.toFixed(1))).join(" > ")); }
     lastBlock = out.join(" || "); }
   if (TOPVIEW) { camera.position.set(0.3, 7.5, -0.4); camera.rotation.set(-Math.PI / 2, 0, 0, "YXZ"); roofHide.forEach(o => o.visible = false); }
+  if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
   if (useComposer) composer.render(); else renderer.render(scene, camera);
 }
 tick();
