@@ -49,16 +49,29 @@
   .hs-go span { position: absolute; left: 50%; top: 62px; transform: translateX(-50%); white-space: nowrap; font: 600 .68rem "Manrope"; letter-spacing: .14em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.7); opacity: 0; transition: opacity .25s; }
   .hs-go:hover span { opacity: 1; }
 
+  .daynight { top: max(72px, calc(env(safe-area-inset-top) + 72px)); right: 14px; padding: 6px; display: flex; gap: 4px; }
+  .daynight button { padding: 8px 14px; border-radius: 10px; border: 0; background: transparent; color: inherit; font: 600 .76rem "Manrope"; letter-spacing: .06em; cursor: pointer; transition: background .3s, color .3s; }
+  .daynight button.on { background: var(--cream); color: var(--forest); }
+  .fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 4; transition: opacity .45s ease; }
+  .fade.on { opacity: 1; }
+  #pano { transition: filter .6s ease; }
+  #pano.walk { filter: blur(3px) brightness(1.08); }
   .hint { left: 50%; top: 50%; transform: translate(-50%,-50%); padding: 14px 20px; font-size: .8rem; letter-spacing: .06em; line-height: 1.7; pointer-events: none; transition: opacity .8s; text-align: center; }
   .hint kbd { font: 600 .7rem "Manrope"; padding: 1px 6px; border-radius: 5px; border: 1px solid rgba(243,237,226,.35); }
 </style>
 </head>
 <body>
 <div id="pano"></div>
+<div class="fade" id="fade"></div>
 
 <div class="ui top">
   <div class="brand glass">Hacienda <em>Namay</em></div>
   <div class="where glass"><b id="where-node">—</b> · Recorrido 360°</div>
+</div>
+
+<div class="ui daynight glass" id="daynight">
+  <button data-id="dia" class="on" title="Render de día">☀ Día</button>
+  <button data-id="noche" title="Render de noche">☾ Noche</button>
 </div>
 
 <div class="ui nav glass">
@@ -107,23 +120,70 @@
       };
     });
   }
+  let style = (location.hash.match(/noche/) ? "noche" : "dia");
+  const sid = (n, s) => n + "__" + s;
   const scenes = {};
-  T.nodes.forEach(n => { scenes[n.id] = { type: "equirectangular", panorama: T.path(n.id), hfov: 100, yaw: n.yaw || 0, hotSpots: hotspots(n) }; });
+  T.nodes.forEach(n => T.styles.forEach(s => {
+    scenes[sid(n.id, s.id)] = { type: "equirectangular", panorama: T.path(n.id, s.id), hfov: 100, yaw: n.yaw || 0, hotSpots: hotspots(n) };
+  }));
   const viewer = pannellum.viewer("pano", {
-    default: { firstScene: node, autoLoad: true, sceneFadeDuration: 600, showControls: false, compass: false, mouseZoom: true, hfov: 100, minHfov: 40, maxHfov: 120, keyboardZoom: true, disableKeyboardCtrl: true },
+    default: { firstScene: sid(node, style), autoLoad: true, sceneFadeDuration: 900, showControls: false, compass: false, mouseZoom: true, hfov: 100, minHfov: 40, maxHfov: 120, keyboardZoom: true, disableKeyboardCtrl: true,
+               autoRotate: -1.6, autoRotateInactivityDelay: 3500 },
     scenes
   });
 
+  // ---- movimiento: caminata entre puntos ----
+  const panoEl = document.getElementById("pano"), fade = document.getElementById("fade");
+  let busy = false;
   function go(id, isBack) {
-    if (!byId[id] || id === node) return;
+    if (busy || !byId[id] || id === node) return;
+    busy = true;
     if (!isBack) history.push(node);
     const from = byId[node], to = byId[id];
-    // al avanzar mantenemos la dirección de marcha; al retroceder miramos hacia donde veníamos
     const heading = isBack ? viewer.getYaw() : yawTo(from, to);
-    node = id;
-    viewer.loadScene(id, 0, heading, viewer.getHfov());
-    ui();
+    viewer.stopAutoRotate();
+    // 1) giro suave hacia el destino y "paso" (zoom hacia adelante con desenfoque de movimiento)
+    viewer.lookAt(0, heading, isBack ? 112 : 62, 650);
+    panoEl.classList.add("walk");
+    setTimeout(() => {
+      node = id;
+      viewer.loadScene(sid(id, style), 0, heading, isBack ? 85 : 78);
+      ui();
+    }, 620);
+    viewer.on("load", function settle() {
+      viewer.off("load", settle);
+      panoEl.classList.remove("walk");
+      // 2) al llegar, la vista se "asienta" abriendo el campo visual
+      viewer.setHfov(100, 900);
+      setTimeout(() => { busy = false; }, 500);
+    });
   }
+  function setStyle(s) {
+    if (s === style) return;
+    style = s;
+    fade.classList.add("on");
+    setTimeout(() => {
+      viewer.loadScene(sid(node, style), viewer.getPitch(), viewer.getYaw(), viewer.getHfov());
+      setTimeout(() => fade.classList.remove("on"), 250);
+    }, 450);
+    [...document.querySelectorAll("#daynight button")].forEach(b => b.classList.toggle("on", b.dataset.id === style));
+    window.history.replaceState(null, "", style === "noche" ? "#noche" : "#");
+  }
+  document.querySelectorAll("#daynight button").forEach(b => b.onclick = () => setStyle(b.dataset.id));
+  document.querySelectorAll("#daynight button").forEach(b => b.classList.toggle("on", b.dataset.id === style));
+
+  // ---- movimiento continuo: respiración de cámara en mano ----
+  let lastInput = performance.now();
+  ["mousedown", "touchstart", "wheel", "keydown"].forEach(ev => window.addEventListener(ev, () => lastInput = performance.now(), { passive: true }));
+  let basePitch = null;
+  (function breathe(t) {
+    const idle = performance.now() - lastInput > 2500 && !busy;
+    if (idle) {
+      if (basePitch === null) basePitch = viewer.getPitch();
+      viewer.setPitch(basePitch + Math.sin(t / 1900) * 0.9 + Math.sin(t / 830) * 0.25, false);
+    } else basePitch = null;
+    requestAnimationFrame(breathe);
+  })(0);
   // Avanzar: el punto enlazado más alineado con la dirección en que miras
   function forward() {
     const n = byId[node], y = viewer.getYaw();

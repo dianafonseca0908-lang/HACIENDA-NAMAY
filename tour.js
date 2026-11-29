@@ -91,13 +91,7 @@
    ]
   }
  ],
- "styles": [
-  {
-   "id": "original",
-   "name": "Nogal y terracota",
-   "swatch": ""
-  }
- ]
-};
-window.NAMAY_TOUR.path = (node, style) => `pano/${node}_360.jpg`;
+ "styles": [ { "id": "dia", "name": "Día" }, { "id": "noche", "name": "Noche" } ] };
+window.NAMAY_TOUR.path = (node, style) => `pano/${style}/${node}_360.jpg`;
+
 
