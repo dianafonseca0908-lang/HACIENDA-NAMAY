@@ -60,9 +60,13 @@
   <div class="right">
     <div class="seg glass" id="daynight"><button data-v="dia" class="on">☀ Día</button><button data-v="noche">☾ Noche</button></div>
     <div class="seg glass" id="quality"><button data-v="alta" class="on">Alta</button><button data-v="media">Media</button></div>
+    <div class="seg glass"><button id="lightBtn" class="on">☀ Ajustar luz</button></div>
+    <div class="seg glass" id="presets" style="flex-wrap:wrap;max-width:260px;justify-content:flex-end">
+      <button data-p="manana">Mañana</button><button data-p="mediodia">Mediodía</button><button data-p="tarde">Tarde</button><button data-p="atardecer">Atardecer</button><button data-p="noche">Noche</button>
+    </div>
   </div>
 </div>
-<div class="ui hud glass">W / ↑ avanzar · S / ↓ retroceder · ← → girar · A D paso lateral · Shift correr · E abrir puerta · R volver al suelo · Esc soltar ratón (panel de luz)</div>
+<div class="ui hud glass">W / ↑ avanzar · S / ↓ retroceder · ← → girar · A D paso lateral · Shift correr · E abrir puerta · R volver al suelo · L ajustar luz</div>
 <div id="cross"></div>
 <div id="joy"><i></i></div>
 
@@ -248,7 +252,15 @@ function buildMaterial(d) {
   if (d.gloss != null && !d.rmap) m.roughness = Math.min(0.95, Math.max(0.12, 1 - d.gloss / 100 * 0.85));
   allMats.push(m);
   if (d.emis > 0.5) { m.emissive = new THREE.Color().setRGB(...d.emisColor, THREE.SRGBColorSpace); m.emissiveIntensity = 2.5; }
-  if (/Lino|Sabana|Manta|Tela|lino|Cojin|Almohada|duvet/i.test(d.name)) { m.sheen = 0.5; m.sheenRoughness = 0.6; m.sheenColor = col.clone().lerp(new THREE.Color(1,1,1), 0.5); m.roughness = Math.max(m.roughness, 0.75); }
+  if (d.fabric || /Lino|Sabana|Manta|Tela|lino|Cojin|Almohada|duvet|Toalla/i.test(d.name)) {
+    // tejido: brillo aterciopelado en los bordes, superficie mate y relieve marcado
+    m.sheen = 1.0; m.sheenRoughness = 0.55; m.sheenColor = col.clone().lerp(new THREE.Color(1, 1, 1), 0.6);
+    m.roughness = Math.max(m.roughness, 0.85); m.envMapIntensity = 0.35; m.specularIntensity = 0.3;
+    if (m.bumpMap) { m.userData.bumpBase = 3.0; }
+    m.side = THREE.DoubleSide;
+  }
+  if (d.leaf) { m.side = THREE.DoubleSide; m.roughness = 0.42; m.clearcoat = 0.35; m.clearcoatRoughness = 0.35; m.sheen = 0.25; m.sheenColor = new THREE.Color(0.75, 0.9, 0.6); }
+  if (d.coat) { m.clearcoat = d.coat; m.clearcoatRoughness = 0.2; }
   if (/terracota 45x45|rústico|rustico/i.test(d.name)) { m.clearcoat = 0.12; m.clearcoatRoughness = 0.35; }
   return m;
 }
@@ -340,7 +352,8 @@ function setupDoor() {
   const bath = M(53760, 3950, 4400);
   const c = new THREE.Box3().setFromObject(door.obj).getCenter(new THREE.Vector3()).sub(hinge);
   const test = a => c.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), a).add(hinge).distanceTo(bath);
-  door.openAngle = test(Math.PI / 2) < test(-Math.PI / 2) ? Math.PI / 2 * 0.95 : -Math.PI / 2 * 0.95;
+  // abre ~78°: la hoja queda separada del muro del baño, sin atravesarlo
+  door.openAngle = test(Math.PI / 2) < test(-Math.PI / 2) ? Math.PI / 2 * 0.86 : -Math.PI / 2 * 0.86;
 }
 function toggleDoor() { if (!door.pivot) return; door.open = !door.open; door.target = door.open ? door.openAngle : 0; }
 
@@ -424,7 +437,7 @@ function applyLighting() {
   bloom.strength = isDay ? L.brillo : L.brillo * 1.2;
   grain.uniforms.amount.value = L.grano; grain.uniforms.vignette.value = L.vineta;
   grain.uniforms.saturation.value = L.saturacion; grain.uniforms.contrast.value = L.contraste;
-  bumped.forEach(m => m.bumpScale = L.relieve);
+  bumped.forEach(m => m.bumpScale = L.relieve * (m.userData.bumpBase || 1));
   dust.material.opacity = isDay ? 0.35 * daylight : 0.15;
   try { localStorage.setItem("namay-luz", JSON.stringify(L)); } catch (e) {}
 }
@@ -435,7 +448,7 @@ function setDay(day) {
 setDay(true);
 
 const gui = new GUI({ title: "☀ Panel de luz" });
-gui.domElement.style.cssText += ";top:150px;right:14px;--background-color:rgba(22,26,20,.82);--title-background-color:rgba(181,101,63,.85);--font-family:Manrope,system-ui;--widget-color:#3b4436;--number-color:#f3ede2";
+gui.domElement.style.cssText += ";top:96px;left:14px;right:auto;max-height:calc(100vh - 170px);overflow:auto;--background-color:rgba(22,26,20,.82);--title-background-color:rgba(181,101,63,.85);--font-family:Manrope,system-ui;--widget-color:#3b4436;--number-color:#f3ede2";
 const fSol = gui.addFolder("Luz del día");
 fSol.add(L, "hora", 6, 18.5, 0.05).name("Hora del día").onChange(applyLighting);
 fSol.add(L, "orientacion", 0, 360, 1).name("Orientación del sol (°)").onChange(applyLighting);
@@ -459,6 +472,25 @@ fCam.add(L, "grano", 0, 0.12, 0.002).name("Grano de película").onChange(applyLi
 fCam.add(L, "vineta", 0, 0.8, 0.01).name("Viñeta").onChange(applyLighting);
 gui.add({ reset() { Object.assign(L, DEFAULTS); gui.controllersRecursive().forEach(c => c.updateDisplay()); applyLighting(); } }, "reset").name("↺ Restablecer");
 fInt.close(); fCam.close();
+// botón visible para mostrar/ocultar el panel, tecla L, y ambientes predefinidos
+const lightBtn = document.getElementById("lightBtn");
+function showPanel(v) { v ? gui.show() : gui.hide(); lightBtn.classList.toggle("on", v); if (v && document.pointerLockElement) document.exitPointerLock(); }
+lightBtn.onclick = e => { e.stopPropagation(); showPanel(gui._hidden); };
+addEventListener("keydown", e => { if (e.code === "KeyL") showPanel(gui._hidden); });
+const PRESETS = {
+  manana:    { day: true,  hora: 7.6,  sol: 3.4, cielo: 1.0, temperatura: 5200, exposicion: 1.2, lamparas: 0.6 },
+  mediodia:  { day: true,  hora: 12.0, sol: 3.0, cielo: 1.2, temperatura: 6000, exposicion: 1.05, lamparas: 0.4 },
+  tarde:     { day: true,  hora: 15.8, sol: 3.2, cielo: 1.0, temperatura: 5400, exposicion: 1.15, lamparas: 0.8 },
+  atardecer: { day: true,  hora: 17.7, sol: 2.6, cielo: 0.7, temperatura: 4600, exposicion: 1.3, lamparas: 1.6 },
+  noche:     { day: false, lamparasNoche: 3, exposicion: 1.15 }
+};
+document.querySelectorAll("#presets button").forEach(b => b.onclick = e => {
+  e.stopPropagation();
+  const p = PRESETS[b.dataset.p];
+  Object.keys(p).forEach(k => { if (k !== "day") L[k] = p[k]; });
+  gui.controllersRecursive().forEach(c => c.updateDisplay());
+  setDay(p.day);
+});
 ["mousedown", "pointerdown", "click", "keydown"].forEach(ev => gui.domElement.addEventListener(ev, e => e.stopPropagation()));
 document.querySelectorAll("#daynight button").forEach(b => b.onclick = (e) => { e.stopPropagation(); document.querySelectorAll("#daynight button").forEach(x => x.classList.toggle("on", x === b)); setDay(b.dataset.v === "dia"); });
 document.querySelectorAll("#quality button").forEach(b => b.onclick = (e) => {
