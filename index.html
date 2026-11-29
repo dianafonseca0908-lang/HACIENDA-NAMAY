@@ -488,12 +488,12 @@ renderer.domElement.addEventListener("pointerup", e => {
 
 // ---------- panel de luz ----------
 const DEFAULTS = {
-  hora: 15.6, orientacion: 103, led: 1.0, sol: 3.0, cielo: 1.0, ambiente: 0.9, ventanas: 1.0,
+  hora: 15.6, orientacion: 103, led: 1.0, sol: 30, cielo: 1.0, ambiente: 0.5, ventanas: 0.5,
   exposicion: 1.15, temperatura: 5600, lamparas: 1.0, lamparasNoche: 3, oclusion: 0.85,
   sombraSuave: 6, brillo: 0.18, relieve: 1.6, saturacion: 1.0, contraste: 1.0, grano: 0.035, vineta: 0.22
 };
 let L = { ...DEFAULTS };
-try { Object.assign(L, JSON.parse(localStorage.getItem("namay-luz-v2") || "{}")); } catch (e) {}
+try { Object.assign(L, JSON.parse(localStorage.getItem("namay-luz-v3") || "{}")); } catch (e) {}
 let isDay = true;
 function kelvinColor(k) {   // aproximación de temperatura de color
   const t = k / 100; let r, g, b;
@@ -538,7 +538,7 @@ function applyLighting() {
   grain.uniforms.saturation.value = L.saturacion; grain.uniforms.contrast.value = L.contraste;
   bumped.forEach(m => m.bumpScale = L.relieve * (m.userData.bumpBase || 1));
   dust.material.opacity = isDay ? 0.35 * daylight : 0.15;
-  try { localStorage.setItem("namay-luz-v2", JSON.stringify(L)); } catch (e) {}
+  try { localStorage.setItem("namay-luz-v3", JSON.stringify(L)); } catch (e) {}
 }
 function setDay(day) {
   isDay = day; applyLighting();
@@ -551,7 +551,7 @@ gui.domElement.style.cssText += ";top:96px;left:14px;right:auto;max-height:calc(
 const fSol = gui.addFolder("Luz del día");
 fSol.add(L, "hora", 6, 18.5, 0.05).name("Hora del día").onChange(applyLighting);
 fSol.add(L, "orientacion", 0, 360, 1).name("Orientación del sol (°)").onChange(applyLighting);
-fSol.add(L, "sol", 0, 8, 0.05).name("Intensidad del sol").onChange(applyLighting);
+fSol.add(L, "sol", 0, 80, 0.5).name("Intensidad del sol").onChange(applyLighting);
 fSol.add(L, "cielo", 0, 3, 0.05).name("Luz del cielo").onChange(applyLighting);
 fSol.add(L, "ventanas", 0, 3, 0.05).name("Luz por ventanas").onChange(applyLighting);
 fSol.add(L, "temperatura", 3000, 9000, 50).name("Temperatura (K)").onChange(applyLighting);
@@ -578,10 +578,10 @@ function showPanel(v) { v ? gui.show() : gui.hide(); lightBtn.classList.toggle("
 lightBtn.onclick = e => { e.stopPropagation(); showPanel(gui._hidden); };
 addEventListener("keydown", e => { if (e.code === "KeyL") showPanel(gui._hidden); });
 const PRESETS = {
-  manana:    { day: true,  hora: 7.6,  sol: 3.4, cielo: 1.0, temperatura: 5200, exposicion: 1.2, lamparas: 0.6 },
-  mediodia:  { day: true,  hora: 12.0, sol: 3.0, cielo: 1.2, temperatura: 6000, exposicion: 1.05, lamparas: 0.4 },
-  tarde:     { day: true,  hora: 15.8, sol: 3.2, cielo: 1.0, temperatura: 5400, exposicion: 1.15, lamparas: 0.8 },
-  atardecer: { day: true,  hora: 17.7, sol: 2.6, cielo: 0.7, temperatura: 4600, exposicion: 1.3, lamparas: 1.6 },
+  manana:    { day: true,  hora: 7.6,  sol: 32, ambiente: 0.5, ventanas: 0.5, cielo: 1.0, temperatura: 5200, exposicion: 1.2, lamparas: 0.6 },
+  mediodia:  { day: true,  hora: 12.0, sol: 26, ambiente: 0.6, ventanas: 0.6, cielo: 1.2, temperatura: 6000, exposicion: 1.05, lamparas: 0.4 },
+  tarde:     { day: true,  hora: 15.8, sol: 30, ambiente: 0.5, ventanas: 0.5, cielo: 1.0, temperatura: 5400, exposicion: 1.15, lamparas: 0.8 },
+  atardecer: { day: true,  hora: 17.7, sol: 24, ambiente: 0.45, ventanas: 0.4, cielo: 0.7, temperatura: 4600, exposicion: 1.3, lamparas: 1.6 },
   noche:     { day: false, lamparasNoche: 3, exposicion: 1.15 }
 };
 document.querySelectorAll("#presets button").forEach(b => b.onclick = e => {
