@@ -236,6 +236,29 @@ function texT(url, srgb, ru, rv, rotDeg) {
   if (e.loaded) t.needsUpdate = true; else e.clones.push(t);
   return t;
 }
+// fondo de pantalla del portátil (dibujado; la pantalla se ve encendida)
+let _scr = null;
+function screenTexture() {
+  if (_scr) return _scr;
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 640;
+  const g = c.getContext("2d");
+  const grd = g.createLinearGradient(0, 0, 1024, 640); grd.addColorStop(0, "#2b3a2e"); grd.addColorStop(0.55, "#7a4a33"); grd.addColorStop(1, "#d9a273");
+  g.fillStyle = grd; g.fillRect(0, 0, 1024, 640);
+  g.fillStyle = "rgba(255,255,255,0.12)"; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(780 - i * 40, 420 - i * 22, 260 - i * 18, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = "rgba(20,20,20,0.55)"; g.fillRect(0, 0, 1024, 26);
+  g.fillStyle = "#f3ede2"; g.font = "italic 64px Georgia, serif"; g.fillText("Hacienda Namay", 70, 330);
+  g.font = "22px Arial"; g.fillStyle = "rgba(243,237,226,0.8)"; g.fillText("Villa del Rosario · Norte de Santander", 74, 372);
+  for (let i = 0; i < 6; i++) { g.fillStyle = "rgba(255,255,255,0.85)"; g.fillRect(330 + i * 62, 586, 46, 40); }
+  _scr = new THREE.CanvasTexture(c); _scr.colorSpace = THREE.SRGBColorSpace; _scr.anisotropy = 8;
+  return _scr;
+}
+// materiales exteriores del pasillo
+let _deck = null, _railing = null;
+function deckMaterial() {
+  if (!_deck) { _deck = new THREE.MeshPhysicalMaterial({ map: texT("tex/Nogal_vertical_4K_Color.jpg", true, 0.35, 2.2, 0), roughness: 0.62, color: new THREE.Color(0.78, 0.62, 0.48), clearcoat: 0.25, clearcoatRoughness: 0.4 }); if (texCache.has("tex/Nogal_vertical_4K_Relieve.jpg") || true) { _deck.bumpMap = texT("tex/Nogal_vertical_4K_Relieve.jpg", false, 0.35, 2.2, 0); _deck.bumpScale = 1.5; } }
+  return _deck;
+}
+function railingMaterial() { if (!_railing) _railing = new THREE.MeshPhysicalMaterial({ color: 0x141414, roughness: 0.55, metalness: 0.6, clearcoat: 0.2, clearcoatRoughness: 0.5 }); return _railing; }
 function buildMaterial(d) {
   const col = new THREE.Color().setRGB(d.color[0], d.color[1], d.color[2], THREE.SRGBColorSpace);
   if (d.mirror) return new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.02, userData: { mirror: true } });
@@ -288,14 +311,21 @@ function buildMaterial(d) {
   if (d.mirror) { m.userData.mirror = true; }
   const nm = d.name || "";
   // --- maletas: policarbonato lacado y aluminio cepillado
-  if (/plastic orange/i.test(nm)) { m.roughness = 0.22; m.clearcoat = 1; m.clearcoatRoughness = 0.08; m.specularIntensity = 0.9; m.sheen = 0; }
+  if (/plastic.orange/i.test(nm)) {   // ropa naranja colgada: algodón de trama fina
+    m.map = texT("tex/Sabana_percal_1K.jpg", true, 9, 9, 0); m.bumpMap = texT("tex/Sabana_percal_relieve_1K.jpg", false, 9, 9, 0);
+    m.bumpScale = 1.2; m.color.setRGB(0.80, 0.45, 0.26, THREE.SRGBColorSpace); m.roughness = 0.95; m.clearcoat = 0; m.metalness = 0;
+    m.sheen = 1; m.sheenRoughness = 0.45; m.sheenColor = new THREE.Color(1, 0.8, 0.65); m.side = THREE.DoubleSide; m.specularIntensity = 0.25;
+  }
   if (/arch49_aluminium|Aluminio 1/i.test(nm)) { m.metalness = 1; m.roughness = 0.3; m.anisotropy = 0.75; m.color.setRGB(0.62, 0.63, 0.65, THREE.SRGBColorSpace); }
   // --- ropa colgada: algodón con tejido real
-  if (/Tela rayas/i.test(nm)) { m.map = texT("tex/Lino_tapizado_1K.jpg", true, 3, 3, 0); m.sheen = 1; m.sheenRoughness = 0.5; m.roughness = 0.9; m.side = THREE.DoubleSide; }
+  if (/Tela rayas/i.test(nm)) { m.map = texT("tex/Sabana_percal_1K.jpg", true, 9, 9, 0); m.bumpMap = texT("tex/Sabana_percal_relieve_1K.jpg", false, 9, 9, 0); m.bumpScale = 1.2; m.color.setRGB(0.95, 0.93, 0.88, THREE.SRGBColorSpace); m.sheen = 1; m.sheenRoughness = 0.45; m.roughness = 0.95; m.side = THREE.DoubleSide; m.specularIntensity = 0.25; }
   if (/METAL DO CABIDE/i.test(nm)) { m.metalness = 1; m.roughness = 0.18; m.color.setRGB(0.85, 0.86, 0.88, THREE.SRGBColorSpace); }
   // --- portátil: aluminio anodizado cepillado, pantalla de vidrio, teclado mate
   if (/^Material[14] - Mueble TV/.test(nm)) { m.metalness = 1; m.roughness = 0.26; m.anisotropy = 0.85; m.anisotropyRotation = Math.PI / 2; m.color.setRGB(0.74, 0.75, 0.77, THREE.SRGBColorSpace); m.clearcoat = 0.2; }
-  if (/^Color M08 - Mueble TV/.test(nm)) { m.color.setRGB(0.015, 0.016, 0.02, THREE.SRGBColorSpace); m.roughness = 0.04; m.clearcoat = 1; m.clearcoatRoughness = 0.02; m.envMapIntensity = 1.2; }
+  if (/^Color M08 - Mueble TV/.test(nm)) {   // pantalla del portátil encendida, vidrio con reflejos
+    m.color.setRGB(0.01, 0.01, 0.012, THREE.SRGBColorSpace); m.roughness = 0.03; m.clearcoat = 1; m.clearcoatRoughness = 0.02; m.envMapIntensity = 1.0;
+    m.emissiveMap = screenTexture(); m.emissive = new THREE.Color(1, 1, 1); m.emissiveIntensity = 0.9;
+  }
   if (/^Color M0[14] - Mueble TV/.test(nm)) { m.roughness = 0.6; m.specularIntensity = 0.3; }
   // --- baño: cerámica esmaltada, porcelana, mármol y griferías con brillo real
   if (/cer.mica esmaltada|Baldosa ba/i.test(nm)) { m.clearcoat = 0.85; m.clearcoatRoughness = 0.12; m.roughness = Math.min(m.roughness, 0.35); }
@@ -409,10 +439,17 @@ const loader = new GLTFLoader(manager);
 loader.load("contexto.glb", (g) => {
   const r = g.scene;
   r.position.set(-ORIGIN.x / 100, -ORIGIN.z / 100, ORIGIN.y / 100);
+  r.updateMatrixWorld(true);
   r.traverse(o => {
     if (!o.isMesh) return;
     const ml = Array.isArray(o.material) ? o.material : [o.material];
     ml.forEach(m => { if (m.map) { m.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); m.map.colorSpace = THREE.SRGBColorSpace; } m.envMapIntensity = 0.6; });
+    // pasillo exterior en madera y barandas en metal negro mate
+    const nm = ((o.name || "") + " " + (o.parent?.name || "")).toLowerCase();
+    if (/barandilla|barandal|pasamanos|tuber|baranda/.test(nm)) o.material = Array.isArray(o.material) ? o.material.map(() => railingMaterial()) : railingMaterial();
+    else if (/suelo|piso|deck|losa|placa/.test(nm) && !/piscina/.test(nm)) {
+      const b = new THREE.Box3().setFromObject(o); if (b.max.y < 0.35 && b.max.y > -2.2 && (b.max.y - b.min.y) < 0.6) o.material = Array.isArray(o.material) ? o.material.map(() => deckMaterial()) : deckMaterial();
+    }
     o.castShadow = !ml.some(m => m.transparent); o.receiveShadow = true;
   });
   scene.add(r); r.updateMatrixWorld(true);
@@ -484,6 +521,8 @@ loader.load("habitacion.glb", (gltf) => {
       o.castShadow = !ml.some(m => m.transparent || m.transmission > 0.5);
       o.receiveShadow = true;
       if (ml.some(m => m.userData && m.userData.mirror)) mirrorMesh = o;
+      // borde del pasillo exterior (visto por la ventana): madera
+      if (/100.mm.*borde/i.test((o.name || "") + " " + (o.parent?.name || ""))) o.material = Array.isArray(o.material) ? o.material.map(() => deckMaterial()) : deckMaterial();
       ml.forEach(m => { if (m.userData && m.userData.suitcase) { const b = new THREE.Box3().setFromObject(o); m.userData.wheelY.value = Math.max(m.userData.wheelY.value, b.min.y + 0.055); } });
       if (/Perfil LED nicho/i.test(o.name || "") || /Perfil_LED_nicho/i.test(o.parent?.name || "")) nicheMesh = nicheMesh || o;
       if (/Espejo marco/i.test(o.name || "") || /Espejo_marco/i.test(o.parent?.name || "")) mirrorObj = mirrorObj || o;
@@ -509,7 +548,7 @@ loader.load("habitacion.glb", (gltf) => {
     if (q.get("pitch")) pitch = +q.get("pitch");
     yawS = yaw; pitchS = pitch;
     if (q.get("click")) q.get("click").split(",").forEach(sel => document.querySelector(sel)?.click());
-    if (q.has("open")) { toggleDoor(); if (door.pivot) { door.angle = door.target; door.pivot.rotation.y = door.angle; door.pivot.updateMatrixWorld(true); } }
+    if (q.has("open")) { toggleDoor(); if (door.pivot) { door.angle = door.target; door.pivot.rotation.y = door.angle; if (door.base) door.obj.position.copy(door.base).add(door.shift); door.pivot.updateMatrixWorld(true); } }
     if (q.get("hora")) { L.hora = +q.get("hora"); applyLighting(); }
     if (q.get("sol")) { L.sol = +q.get("sol"); applyLighting(); }
     if (q.has("noshadow")) sun.castShadow = false;
@@ -590,6 +629,30 @@ function setupDoor() {
   door.pivot.position.copy(hingeAxis);
   scene.add(door.pivot); door.pivot.updateMatrixWorld(true);
   door.pivot.attach(door.obj);
+  // buscar el marco real (muro) del lado de la bisagra y pegar la hoja a él al abrir
+  {
+    const hingeSideDir = best.hinge.clone().sub(freeEnd).setY(0).normalize();
+    const mid = best.hinge.clone().add(freeEnd).multiplyScalar(0.5);
+    let jamb = null;
+    for (const h of [0.6, 1.2, 1.8]) {
+      rc.set(new THREE.Vector3(mid.x, h, mid.z), hingeSideDir); rc.far = len;
+      const hit = rc.intersectObjects(others, false)[0];
+      if (hit && (!jamb || hit.distance < jamb.distance)) jamb = hit;
+    }
+    door.base = door.obj.position.clone();
+    door.shift = new THREE.Vector3();
+    if (jamb) {
+      const gap = jamb.distance - len / 2;          // hueco entre el canto de la hoja y el marco
+      if (gap > 0.004 && gap < 0.35) {
+        door.shift.copy(hingeSideDir).multiplyScalar(gap - 0.003);
+        door.pivot.position.addScaledVector(hingeSideDir, gap - 0.003);   // el eje queda en el marco
+        door.pivot.updateMatrixWorld(true);
+        door.base.addScaledVector(hingeSideDir, -(gap - 0.003));          // la hoja cerrada se queda donde estaba
+        door.obj.position.copy(door.base);
+      }
+    }
+    door.gap = jamb ? jamb.distance - len / 2 : -1;
+  }
   // se abre hasta 5° antes de tocar cualquier muro (máx. 85°)
   door.openAngle = best.s * Math.min(85, best.clear - 5) * Math.PI / 180;
 }
@@ -891,6 +954,7 @@ function footstep(surface, vol) {
   src.connect(f).connect(g).connect(actx.destination); src.start(t0);
 }
 const TOPVIEW = new URLSearchParams(location.search).has("top");
+const PICK = new URLSearchParams(location.search).has("pick");
 const roofHide = [];   // en vista cenital de prueba se ocultan techo y cielo raso (solo visualmente; siguen dando sombra)
 if (TOPVIEW) setTimeout(() => scene.traverse(o => { if (o.isMesh) { const b = new THREE.Box3().setFromObject(o); if (b.min.y > 2.55) { o.material = Array.isArray(o.material) ? o.material.map(m => { const c = m.clone(); c.colorWrite = false; c.depthWrite = false; return c; }) : Object.assign(o.material.clone(), { colorWrite: false, depthWrite: false }); } } }), 1);
 const DEBUG = new URLSearchParams(location.search).has("debug") ? Object.assign(document.createElement("div"), { className: "ui glass", style: "left:14px;top:90px;padding:8px 12px;font-size:.8rem" }) : null;
@@ -940,6 +1004,8 @@ function physics(dt) {
   if (door.pivot && Math.abs(door.target - door.angle) > 1e-3) {
     door.angle += (door.target - door.angle) * Math.min(1, dt * 3.2);
     door.pivot.rotation.y = door.angle;
+    // al abrir, la hoja se acerca al marco (las bisagras no se separan)
+    if (door.base && door.openAngle) { const f = Math.min(1, Math.abs(door.angle / door.openAngle) * 4); door.obj.position.copy(door.base).addScaledVector(door.shift, f); }
     door.pivot.updateMatrixWorld(true);
   }
   return run;
@@ -975,6 +1041,9 @@ function render(dt, t, run) {
   }
   p.needsUpdate = true;
   grain.uniforms.time.value = t % 100;
+  if (PICK && t > 3) { const rc2 = new THREE.Raycaster(); const out = [];
+    for (const [px, py] of [[0, -0.25], [0, -0.45], [0.3, -0.35], [-0.25, 0.05]]) { rc2.setFromCamera(new THREE.Vector2(px, py), camera); const hs = rc2.intersectObjects(scene.children, true).filter(h => h.object.isMesh && h.object.visible && h.object !== sky && h.distance > 0.3 && !(h.object.material && h.object.material.transparent && h.object.material.opacity < 0.5)); out.push(hs.slice(0, 2).map(h => ((h.object.name || h.object.parent?.name || "?").slice(0, 34) + "@" + h.distance.toFixed(1))).join(" > ")); }
+    lastBlock = out.join(" || "); }
   if (TOPVIEW) { camera.position.set(0.3, 7.5, -0.4); camera.rotation.set(-Math.PI / 2, 0, 0, "YXZ"); roofHide.forEach(o => o.visible = false); }
   if (useComposer) composer.render(); else renderer.render(scene, camera);
 }
