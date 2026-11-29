@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recorrido 360° · Hacienda Namay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.6/pannellum.css">
+<style>
+  :root { --cream:#f3ede2; --forest:#1c251b; --clay:#b5653f; --glass:rgba(22,26,20,.62); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--forest); color: var(--cream); font-family: "Manrope", system-ui, sans-serif; overflow: hidden; }
+  #pano { position: fixed; inset: 0; }
+  .pnlm-load-box { background: var(--glass); border-radius: 14px; }
+  .pnlm-about-msg, .pnlm-controls-container { display: none !important; }
+  .ui { position: fixed; z-index: 5; }
+  .glass { background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(243,237,226,.14); border-radius: 16px; }
+  .top { top: max(14px, env(safe-area-inset-top)); left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+  .top > * { pointer-events: auto; }
+  .brand { padding: 10px 16px; font-family: "Cormorant Garamond", serif; font-size: 1.25rem; }
+  .brand em { color: #e4d8c3; }
+  .where { padding: 10px 16px; font-size: .74rem; letter-spacing: .18em; text-transform: uppercase; }
+  .where b { color: var(--clay); font-weight: 600; }
+
+  .nav { left: 50%; transform: translateX(-50%); bottom: max(16px, env(safe-area-inset-bottom)); padding: 8px; display: flex; gap: 6px; align-items: center; }
+  .nav button { min-width: 46px; height: 46px; padding: 0 14px; border-radius: 11px; border: 0; background: transparent; color: inherit; font: 600 .78rem "Manrope"; letter-spacing: .06em; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background .25s; }
+  .nav button:hover { background: rgba(243,237,226,.1); }
+  .nav button.main { background: var(--cream); color: var(--forest); }
+  .nav button.main:hover { background: #fff; }
+  .nav button:disabled { opacity: .35; cursor: default; }
+  .nav .sep { width: 1px; height: 26px; background: rgba(243,237,226,.18); margin: 0 4px; }
+  .nav svg { width: 18px; height: 18px; }
+  @media (max-width: 640px) { .nav .txt { display: none; } .where { display: none; } }
+
+  .map { right: 14px; bottom: max(90px, calc(env(safe-area-inset-bottom) + 90px)); width: 190px; padding: 10px; }
+  .map svg { width: 100%; height: auto; display: block; }
+  .map .room { fill: rgba(243,237,226,.06); stroke: rgba(243,237,226,.45); stroke-width: .06; }
+  .map .node { fill: var(--cream); cursor: pointer; }
+  .map .node.on { fill: var(--clay); }
+  .map .cone { fill: rgba(181,101,63,.35); }
+  .map .cap { font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; opacity: .7; margin-bottom: 6px; }
+  @media (max-width: 640px) { .map { width: 120px; bottom: 96px; } }
+
+  .hs-go { width: 54px; height: 54px; border-radius: 50%; border: 2px solid rgba(243,237,226,.9); background: rgba(243,237,226,.18); box-shadow: 0 0 0 6px rgba(243,237,226,.12); cursor: pointer; transition: transform .25s, background .25s; }
+  .hs-go::after { content: ""; position: absolute; inset: 15px; border-radius: 50%; background: rgba(243,237,226,.9); }
+  .hs-go:hover { transform: scale(1.15); background: rgba(181,101,63,.55); }
+  .hs-go span { position: absolute; left: 50%; top: 62px; transform: translateX(-50%); white-space: nowrap; font: 600 .68rem "Manrope"; letter-spacing: .14em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.7); opacity: 0; transition: opacity .25s; }
+  .hs-go:hover span { opacity: 1; }
+
+  .hint { left: 50%; top: 50%; transform: translate(-50%,-50%); padding: 14px 20px; font-size: .8rem; letter-spacing: .06em; line-height: 1.7; pointer-events: none; transition: opacity .8s; text-align: center; }
+  .hint kbd { font: 600 .7rem "Manrope"; padding: 1px 6px; border-radius: 5px; border: 1px solid rgba(243,237,226,.35); }
+</style>
+</head>
+<body>
+<div id="pano"></div>
+
+<div class="ui top">
+  <div class="brand glass">Hacienda <em>Namay</em></div>
+  <div class="where glass"><b id="where-node">—</b> · Recorrido 360°</div>
+</div>
+
+<div class="ui nav glass">
+  <button id="btn-back" title="Retroceder (S / ↓)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7 7 7-7"/></svg><span class="txt">Retroceder</span></button>
+  <button id="btn-left" title="Girar a la izquierda (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <button id="btn-fwd" class="main" title="Avanzar (W / ↑)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7-7 7 7"/></svg><span class="txt">Avanzar</span></button>
+  <button id="btn-right" title="Girar a la derecha (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
+  <span class="sep"></span>
+  <button id="btn-out" title="Alejar">−</button>
+  <button id="btn-in" title="Acercar">+</button>
+  <button id="btn-fs" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+
+<div class="ui map glass">
+  <div class="cap">Planta</div>
+  <svg viewBox="-4.4 -2.8 7.2 5.6">
+    <rect class="room" x="-2.5" y="-2.5" width="5" height="5" rx=".05"/>
+    <rect class="room" x="-4.15" y="-0.53" width="1.5" height="2.5" rx=".05"/>
+    <g id="mapnodes"></g>
+  </svg>
+</div>
+
+<div class="ui hint glass" id="hint">Arrastra para pivotear la vista<br><kbd>↑</kbd> avanzar · <kbd>↓</kbd> retroceder · <kbd>←</kbd><kbd>→</kbd> girar</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.6/pannellum.js"></script>
+<script src="tour.js"></script>
+<script>
+(() => {
+  const T = window.NAMAY_TOUR;
+  const byId = Object.fromEntries(T.nodes.map(n => [n.id, n]));
+  let node = T.start || T.nodes[0].id;
+  const history = [];
+  const EYE = T.eyeHeight || 1.55;
+  const deg = r => r * 180 / Math.PI;
+  const norm = a => ((a + 540) % 360) - 180;
+
+  const yawTo = (a, b) => deg(Math.atan2(b.ue[1] - a.ue[1], b.ue[0] - a.ue[0]));
+  function hotspots(n) {
+    return (n.links || []).map(id => {
+      const t = byId[id];
+      const d = Math.hypot(t.ue[0] - n.ue[0], t.ue[1] - n.ue[1]) / 100;
+      return {
+        type: "custom", yaw: yawTo(n, t), pitch: -deg(Math.atan2(EYE, Math.max(d, .6))),
+        cssClass: "hs-go", createTooltipFunc: div => { const s = document.createElement("span"); s.textContent = t.name; div.appendChild(s); },
+        clickHandlerFunc: () => go(id)
+      };
+    });
+  }
+  const scenes = {};
+  T.nodes.forEach(n => { scenes[n.id] = { type: "equirectangular", panorama: T.path(n.id), hfov: 100, yaw: n.yaw || 0, hotSpots: hotspots(n) }; });
+  const viewer = pannellum.viewer("pano", {
+    default: { firstScene: node, autoLoad: true, sceneFadeDuration: 600, showControls: false, compass: false, mouseZoom: true, hfov: 100, minHfov: 40, maxHfov: 120, keyboardZoom: true, disableKeyboardCtrl: true },
+    scenes
+  });
+
+  function go(id, isBack) {
+    if (!byId[id] || id === node) return;
+    if (!isBack) history.push(node);
+    const from = byId[node], to = byId[id];
+    // al avanzar mantenemos la dirección de marcha; al retroceder miramos hacia donde veníamos
+    const heading = isBack ? viewer.getYaw() : yawTo(from, to);
+    node = id;
+    viewer.loadScene(id, 0, heading, viewer.getHfov());
+    ui();
+  }
+  // Avanzar: el punto enlazado más alineado con la dirección en que miras
+  function forward() {
+    const n = byId[node], y = viewer.getYaw();
+    let best = null, bestD = 1e9;
+    (n.links || []).forEach(id => { const d = Math.abs(norm(yawTo(n, byId[id]) - y)); if (d < bestD) { bestD = d; best = id; } });
+    if (best && bestD < 75) go(best);
+    else if (best) viewer.setYaw(yawTo(n, byId[best]), 600);
+  }
+  function back() {
+    if (history.length) { go(history.pop(), true); return; }
+    // sin historial: retrocede al punto que queda a tu espalda
+    const n = byId[node], y = viewer.getYaw() + 180;
+    let best = null, bestD = 1e9;
+    (n.links || []).forEach(id => { const d = Math.abs(norm(yawTo(n, byId[id]) - y)); if (d < bestD) { bestD = d; best = id; } });
+    if (best) go(best, true);
+  }
+  const turn = d => viewer.setYaw(viewer.getYaw() + d, 450);
+  const zoom = d => viewer.setHfov(Math.min(120, Math.max(40, viewer.getHfov() + d)), 300);
+
+  document.getElementById("btn-fwd").onclick = forward;
+  document.getElementById("btn-back").onclick = back;
+  document.getElementById("btn-left").onclick = () => turn(-35);
+  document.getElementById("btn-right").onclick = () => turn(35);
+  document.getElementById("btn-in").onclick = () => zoom(-15);
+  document.getElementById("btn-out").onclick = () => zoom(15);
+  document.getElementById("btn-fs").onclick = () => viewer.toggleFullscreen();
+  window.addEventListener("keydown", e => {
+    const k = e.key.toLowerCase();
+    if (k === "arrowup" || k === "w") forward();
+    else if (k === "arrowdown" || k === "s") back();
+    else if (k === "arrowleft" || k === "a") turn(-25);
+    else if (k === "arrowright" || k === "d") turn(25);
+    else if (k === "+" || k === "=") zoom(-10);
+    else if (k === "-") zoom(10);
+    else return;
+    e.preventDefault(); hideHint();
+  });
+
+  const g = document.getElementById("mapnodes");
+  T.nodes.forEach(n => {
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("cx", n.local[0]); c.setAttribute("cy", -n.local[1]); c.setAttribute("r", .2);
+    c.setAttribute("class", "node"); c.dataset.id = n.id; c.onclick = () => go(n.id);
+    const t = document.createElementNS("http://www.w3.org/2000/svg", "title"); t.textContent = n.name; c.appendChild(t);
+    g.appendChild(c);
+  });
+  const cone = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  cone.setAttribute("class", "cone"); g.prepend(cone);
+  function drawCone() {
+    const n = byId[node];
+    const a = (viewer.getYaw() + (T.mapYawOffset || 0)) * Math.PI / 180, w = .5, r = 1.1;
+    const x = n.local[0], y = -n.local[1];
+    const p1 = [x + r * Math.sin(a - w), y - r * Math.cos(a - w)], p2 = [x + r * Math.sin(a + w), y - r * Math.cos(a + w)];
+    cone.setAttribute("d", `M${x},${y} L${p1} A${r},${r} 0 0 1 ${p2} Z`);
+    requestAnimationFrame(drawCone);
+  }
+  function ui() {
+    document.getElementById("where-node").textContent = byId[node].name;
+    [...g.querySelectorAll(".node")].forEach(c => c.classList.toggle("on", c.dataset.id === node));
+  }
+  ui(); drawCone();
+  const hint = document.getElementById("hint");
+  const hideHint = () => hint.style.opacity = 0;
+  setTimeout(hideHint, 5000);
+  viewer.on("mousedown", hideHint); viewer.on("touchstart", hideHint);
+})();
+</script>
+</body>
+</html>
