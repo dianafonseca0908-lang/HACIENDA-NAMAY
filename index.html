@@ -258,6 +258,12 @@ function deckMaterial() {
   if (!_deck) { _deck = new THREE.MeshPhysicalMaterial({ map: texT("tex/deck_tablas.jpg", true, 0.3, 0.3, 0), roughness: 0.6, color: new THREE.Color(0.82, 0.7, 0.58), clearcoat: 0.25, clearcoatRoughness: 0.4, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }); if (texCache.has("tex/Nogal_vertical_4K_Relieve.jpg") || true) { _deck.bumpMap = texT("tex/deck_tablas_relieve.jpg", false, 0.3, 0.3, 0); _deck.bumpScale = 2.5; } }
   return _deck;
 }
+let _concrete = null;
+const planterMeshes = [];
+function concreteMaterial() {   // jardinera de concreto junto a la habitación
+  if (!_concrete) { _concrete = new THREE.MeshPhysicalMaterial({ map: texT("tex/concreto.jpg", true, 0.45, 0.45, 0), normalMap: texT("tex/concreto_nor.jpg", false, 0.45, 0.45, 0), roughness: 0.85, color: new THREE.Color(0.86, 0.85, 0.82) }); _concrete.normalScale.set(0.8, 0.8); }
+  return _concrete;
+}
 function railingMaterial() { if (!_railing) _railing = new THREE.MeshPhysicalMaterial({ color: 0x0a0a0a, roughness: 0.72, metalness: 0.15, envMapIntensity: 0.25, specularIntensity: 0.35 }); return _railing; }   // pintura negra mate
 function buildMaterial(d) {
   const col = new THREE.Color().setRGB(d.color[0], d.color[1], d.color[2], THREE.SRGBColorSpace);
@@ -314,6 +320,7 @@ function buildMaterial(d) {
   if (/Ceren - Esmalte crema interior/i.test(d.name)) { m.color.setRGB(0.40, 0.50, 0.34, THREE.SRGBColorSpace); m.metalness = 0.65; m.roughness = 0.38; m.map = null; m.side = THREE.DoubleSide; }
   if (d.mirror) { m.userData.mirror = true; }
   const nm = d.name || "";
+  m.name = nm;
   // --- maletas: policarbonato lacado y aluminio cepillado
   if (/plastic.orange/i.test(nm)) {   // ropa naranja colgada: algodón de trama fina
     m.map = texT("tex/Sabana_percal_1K.jpg", true, 9, 9, 0); m.bumpMap = texT("tex/Sabana_percal_relieve_1K.jpg", false, 9, 9, 0);
@@ -472,6 +479,26 @@ function vegMaterial(dir, name, isLeaf) {
 }
 const EASTd = new THREE.Vector3(0.883, 0, 0.469), NORTHd = new THREE.Vector3(0.469, 0, -0.883);
 let contextReady; const contextLoaded = new Promise(r => contextReady = r);
+let roomReady; const roomLoaded = new Promise(r => roomReady = r);
+// puntos dentro de la jardinera de concreto junto a la ventana este (entre el muro de la habitación y el borde)
+function planterInterior(seed) {
+  return () => {
+    if (!planterMeshes.length) return [];
+    const box = new THREE.Box3(); planterMeshes.forEach(o => box.expandByObject(o));
+    const W0 = M(54335, 3775, 4400), out = []; let i = 0;
+    for (let x = box.min.x; x <= box.max.x; x += 0.32) for (let z = box.min.z; z <= box.max.z; z += 0.32) {
+      const p = new THREE.Vector3(x, 0, z);
+      const d = p.clone().sub(W0).dot(EASTd);
+      if (d < 0.75) continue;                                  // fuera de la habitación, sin que las hojas atraviesen el muro
+      // dentro del borde: tiene que haber muro de jardinera a ambos lados en la dirección este
+      const rc = new THREE.Raycaster(new THREE.Vector3(x, 0.5, z), EASTd, 0, 2.5);
+      if (!rc.intersectObjects(planterMeshes, false).length) continue;
+      if ((i++ + seed) % 3 !== 0) continue;
+      out.push([p, 0, 0, 1.0 + ((i * 13) % 5) / 10, i * 2.1, [-1.3, 0.85], 0.0]);
+    }
+    return out.slice(0, 7);
+  };
+}
 // apoya un punto (x,z) sobre la superficie real que haya debajo (jardinera, terreno)
 function surfaceY(x, z, minY, maxY) {
   const rc = new THREE.Raycaster(new THREE.Vector3(x, 0.5, z), new THREE.Vector3(0, -1, 0), 0, 6);
@@ -480,7 +507,7 @@ function surfaceY(x, z, minY, maxY) {
 }
 function plantAt(dir, file, spots, targetH) {
   fbx.load(`veg/${dir}/${file}`, async obj => {
-    await contextLoaded;
+    await contextLoaded; await roomLoaded;
     const leaf = vegMaterial(dir, dir === "island_tree_02" ? "leaves_diff.jpg" : `${dir}_diff_2k.jpg`, true);
     const bark = dir === "island_tree_02" ? vegMaterial(dir, "branches_diff.jpg", false) : null;
     const trunk = dir === "island_tree_02" ? vegMaterial(dir, "island_tree_02_diff_2k.jpg", false) : null;
@@ -491,7 +518,7 @@ function plantAt(dir, file, spots, targetH) {
     const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3());
     const s0 = targetH / Math.max(size.y, 1e-3);
     const list = typeof spots === "function" ? spots() : spots;
-    list.forEach(([base, e, n, k, rot, yRange]) => {
+    list.forEach(([base, e, n, k, rot, yRange, fallbackY]) => {
       const c = obj.clone();
       c.scale.setScalar(s0 * k);
       const b2 = new THREE.Box3().setFromObject(c), ctr = b2.getCenter(new THREE.Vector3());
@@ -499,7 +526,8 @@ function plantAt(dir, file, spots, targetH) {
       const g = new THREE.Group(); g.add(c);
       g.position.copy(base).addScaledVector(EASTd, e).addScaledVector(NORTHd, n);
       const [lo, hi] = yRange || [-3.6, -2.0];
-      const y = surfaceY(g.position.x, g.position.z, lo, hi);
+      let y = surfaceY(g.position.x, g.position.z, lo, hi);
+      if (y === null && fallbackY !== undefined) y = fallbackY;
       if (y === null) return;                     // sin superficie debajo: no se coloca (nada flota)
       g.position.y = y; g.rotation.y = rot;
       scene.add(g);
@@ -521,6 +549,10 @@ function plantAt(dir, file, spots, targetH) {
     });
     return out;
   };
+  // jardinera de concreto junto a la habitación (ventana este): arbustos y helechos
+  plantAt("shrub_02", "shrub_02_2k.fbx", planterInterior(0), 1.35);
+  plantAt("shrub_04", "shrub_04_2k.fbx", planterInterior(1), 1.4);
+  plantAt("fern_02", "fern_02_2k.fbx", planterInterior(2), 0.9);
   plantAt("shrub_01", "shrub_01_2k.fbx", planterSpots(0), 0.9);
   plantAt("shrub_02", "shrub_02_2k.fbx", planterSpots(1), 1.1);
   plantAt("shrub_04", "shrub_04_2k.fbx", planterSpots(2), 1.2);
@@ -552,8 +584,22 @@ loader.load("habitacion.glb", (gltf) => {
       if (ml.some(m => m.userData && m.userData.mirror)) mirrorMesh = o;
       // borde del pasillo exterior (visto por la ventana): madera
       const onm = (o.name || "") + " " + (o.parent?.name || "");
+      // portátil: la imagen del teclado y de la pantalla cubre la superficie UNA vez (no en mosaico)
+      ml.forEach(m => {
+        if (m.map && /^Material[14] - Mueble TV/.test(m.name || "") || (m.map && m.map.image && /teclado_bake|pantalla_bake/.test(m.map.source?.data?.src || ""))) {
+          const uv = o.geometry.attributes.uv; if (!uv) return;
+          let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+          for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+          const t = m.map;   // ya es una copia propia de este material: se ajusta en sitio
+          t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.rotation = 0;
+          t.repeat.set(1 / (u1 - u0), 1 / (v1 - v0)); t.offset.set(-u0 / (u1 - u0), -v0 / (v1 - v0));
+          t.anisotropy = 16; if (t.image) t.needsUpdate = true;
+          if (m.emissiveMap) m.emissiveMap = t;
+        }
+      });
       // pasillo exterior: losa genérica y borde en madera (detrás de los pisos interiores coplanares)
-      if (/100.mm.*borde|Suelo.gen/i.test(onm)) o.material = Array.isArray(o.material) ? o.material.map(() => deckMaterial()) : deckMaterial();
+      if (/100.mm.*borde/i.test(onm)) { o.material = Array.isArray(o.material) ? o.material.map(() => concreteMaterial()) : concreteMaterial(); planterMeshes.push(o); }
+      else if (/Suelo.gen/i.test(onm)) o.material = Array.isArray(o.material) ? o.material.map(() => deckMaterial()) : deckMaterial();
       if (/Barandilla|barandal|Pasamanos/i.test(onm)) o.material = Array.isArray(o.material) ? o.material.map(() => railingMaterial()) : railingMaterial();
       ml.forEach(m => { if (m.userData && m.userData.suitcase) { const b = new THREE.Box3().setFromObject(o); m.userData.wheelY.value = Math.max(m.userData.wheelY.value, b.min.y + 0.085); } });
       if (/Perfil LED nicho/i.test(o.name || "") || /Perfil_LED_nicho/i.test(o.parent?.name || "")) nicheMesh = nicheMesh || o;
@@ -567,6 +613,7 @@ loader.load("habitacion.glb", (gltf) => {
   setupDoor();
   setupBathroom();
   setupGarden(root);
+  roomReady();
   applyLighting();
   ready = true;
   loadTxt.textContent = "Listo";
