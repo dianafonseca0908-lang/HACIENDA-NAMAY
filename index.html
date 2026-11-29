@@ -488,12 +488,12 @@ renderer.domElement.addEventListener("pointerup", e => {
 
 // ---------- panel de luz ----------
 const DEFAULTS = {
-  hora: 15.6, orientacion: 103, led: 1.0, sol: 30, cielo: 1.0, ambiente: 0.5, ventanas: 0.5,
+  hora: 16.6, mes: 6, orientacion: 0, led: 1.0, sol: 30, cielo: 1.0, ambiente: 0.5, ventanas: 0.5,
   exposicion: 1.15, temperatura: 5600, lamparas: 1.0, lamparasNoche: 3, oclusion: 0.85,
   sombraSuave: 6, brillo: 0.18, relieve: 1.6, saturacion: 1.0, contraste: 1.0, grano: 0.035, vineta: 0.22
 };
 let L = { ...DEFAULTS };
-try { Object.assign(L, JSON.parse(localStorage.getItem("namay-luz-v3") || "{}")); } catch (e) {}
+try { Object.assign(L, JSON.parse(localStorage.getItem("namay-luz-v4") || "{}")); } catch (e) {}
 let isDay = true;
 function kelvinColor(k) {   // aproximación de temperatura de color
   const t = k / 100; let r, g, b;
@@ -505,10 +505,20 @@ function kelvinColor(k) {   // aproximación de temperatura de color
 const sunDir = new THREE.Vector3();
 function applyLighting() {
   // posición del sol según la hora (6h amanecer, 12h cenit, 18h atardecer) y la orientación
-  const dayFrac = (L.hora - 6) / 12;
-  const elev = Math.max(-0.15, Math.sin(Math.PI * dayFrac)) * 68 * Math.PI / 180;
-  const az = (L.orientacion + (dayFrac - 0.5) * 140) * Math.PI / 180;
-  sunDir.set(Math.cos(elev) * Math.sin(az), Math.sin(elev), Math.cos(elev) * Math.cos(az));
+  // posición solar real: Villa del Rosario (7,8° N), mes y hora solar; el norte es hacia donde da la puerta corrediza
+  const lat = 7.83 * Math.PI / 180;
+  const doy = Math.round((L.mes - 1) * 30.44 + 15);
+  const dec = 23.44 * Math.PI / 180 * Math.sin(2 * Math.PI * (284 + doy) / 365);
+  const H = (L.hora - 12) * 15 * Math.PI / 180;
+  const sinEl = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H);
+  const elevRaw = Math.asin(sinEl);
+  let azC = Math.acos(Math.min(1, Math.max(-1, (Math.sin(dec) - sinEl * Math.sin(lat)) / (Math.cos(elevRaw) * Math.cos(lat) + 1e-6))));
+  if (H > 0) azC = 2 * Math.PI - azC;                      // azimut desde el norte, sentido horario
+  azC += (L.orientacion || 0) * Math.PI / 180;             // ajuste fino opcional
+  const elev = Math.max(-0.1, elevRaw);
+  const NORTH = new THREE.Vector3(0.469, 0, -0.883).normalize(), EAST = new THREE.Vector3(0.883, 0, 0.469).normalize();
+  sunDir.copy(NORTH).multiplyScalar(Math.cos(azC)).addScaledVector(EAST, Math.sin(azC)).multiplyScalar(Math.cos(elev));
+  sunDir.y = Math.sin(elev); sunDir.normalize();
   sun.position.copy(sunDir).multiplyScalar(12); sun.target.position.set(0, 0, 0);
   sky.material.uniforms.sunPosition.value.copy(sunDir);
   const low = 1 - Math.min(1, Math.max(0, Math.sin(elev) / Math.sin(35 * Math.PI / 180)));   // 1 al amanecer/atardecer
@@ -538,7 +548,7 @@ function applyLighting() {
   grain.uniforms.saturation.value = L.saturacion; grain.uniforms.contrast.value = L.contraste;
   bumped.forEach(m => m.bumpScale = L.relieve * (m.userData.bumpBase || 1));
   dust.material.opacity = isDay ? 0.35 * daylight : 0.15;
-  try { localStorage.setItem("namay-luz-v3", JSON.stringify(L)); } catch (e) {}
+  try { localStorage.setItem("namay-luz-v4", JSON.stringify(L)); } catch (e) {}
 }
 function setDay(day) {
   isDay = day; applyLighting();
@@ -550,7 +560,8 @@ const gui = new GUI({ title: "☀ Panel de luz" });
 gui.domElement.style.cssText += ";top:96px;left:14px;right:auto;max-height:calc(100vh - 170px);overflow:auto;--background-color:rgba(22,26,20,.82);--title-background-color:rgba(181,101,63,.85);--font-family:Manrope,system-ui;--widget-color:#3b4436;--number-color:#f3ede2";
 const fSol = gui.addFolder("Luz del día");
 fSol.add(L, "hora", 6, 18.5, 0.05).name("Hora del día").onChange(applyLighting);
-fSol.add(L, "orientacion", 0, 360, 1).name("Orientación del sol (°)").onChange(applyLighting);
+fSol.add(L, "mes", 1, 12, 1).name("Mes (1=ene … 12=dic)").onChange(applyLighting);
+fSol.add(L, "orientacion", -30, 30, 1).name("Ajuste orientación (°)").onChange(applyLighting);
 fSol.add(L, "sol", 0, 80, 0.5).name("Intensidad del sol").onChange(applyLighting);
 fSol.add(L, "cielo", 0, 3, 0.05).name("Luz del cielo").onChange(applyLighting);
 fSol.add(L, "ventanas", 0, 3, 0.05).name("Luz por ventanas").onChange(applyLighting);
@@ -578,10 +589,10 @@ function showPanel(v) { v ? gui.show() : gui.hide(); lightBtn.classList.toggle("
 lightBtn.onclick = e => { e.stopPropagation(); showPanel(gui._hidden); };
 addEventListener("keydown", e => { if (e.code === "KeyL") showPanel(gui._hidden); });
 const PRESETS = {
-  manana:    { day: true,  hora: 7.6,  sol: 32, ambiente: 0.5, ventanas: 0.5, cielo: 1.0, temperatura: 5200, exposicion: 1.2, lamparas: 0.6 },
-  mediodia:  { day: true,  hora: 12.0, sol: 26, ambiente: 0.6, ventanas: 0.6, cielo: 1.2, temperatura: 6000, exposicion: 1.05, lamparas: 0.4 },
-  tarde:     { day: true,  hora: 15.8, sol: 30, ambiente: 0.5, ventanas: 0.5, cielo: 1.0, temperatura: 5400, exposicion: 1.15, lamparas: 0.8 },
-  atardecer: { day: true,  hora: 17.7, sol: 24, ambiente: 0.45, ventanas: 0.4, cielo: 0.7, temperatura: 4600, exposicion: 1.3, lamparas: 1.6 },
+  manana:    { day: true,  hora: 7.4, mes: 6, sol: 32, ambiente: 0.5, ventanas: 0.5, cielo: 1.0, temperatura: 5200, exposicion: 1.2, lamparas: 0.6 },
+  mediodia:  { day: true,  hora: 12.0, mes: 6, sol: 26, ambiente: 0.6, ventanas: 0.6, cielo: 1.2, temperatura: 6000, exposicion: 1.05, lamparas: 0.4 },
+  tarde:     { day: true,  hora: 16.6, mes: 6, sol: 30, ambiente: 0.5, ventanas: 0.5, cielo: 1.0, temperatura: 5400, exposicion: 1.15, lamparas: 0.8 },
+  atardecer: { day: true,  hora: 17.6, mes: 6, sol: 24, ambiente: 0.45, ventanas: 0.4, cielo: 0.7, temperatura: 4600, exposicion: 1.3, lamparas: 1.6 },
   noche:     { day: false, lamparasNoche: 3, exposicion: 1.15 }
 };
 document.querySelectorAll("#presets button").forEach(b => b.onclick = e => {
