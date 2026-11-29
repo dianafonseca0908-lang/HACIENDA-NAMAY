@@ -2769,12 +2769,12 @@
     {
         "name":  "Material1 - Mueble TV__126",
         "color":  [
-                      0.66,
-                      0.67,
-                      0.69
+                      1.0,
+                      1.0,
+                      1.0
                   ],
-        "rough":  0.32,
-        "metal":  1,
+        "rough":  0.745,
+        "metal":  0.0,
         "trans":  0.0,
         "emis":  0.0,
         "emisColor":  [
@@ -2782,6 +2782,7 @@
                           1.0,
                           1.0
                       ],
+        "map":  "tex/teclado_bake.jpg",
         "ru":  2.30854,
         "rv":  3.04296,
         "rot":  0.0,
@@ -2790,12 +2791,12 @@
     {
         "name":  "Material4 - Mueble TV__127",
         "color":  [
-                      0.66,
-                      0.67,
-                      0.69
+                      1.0,
+                      1.0,
+                      1.0
                   ],
-        "rough":  0.32,
-        "metal":  1,
+        "rough":  0.235,
+        "metal":  0.0,
         "trans":  0.0,
         "emis":  0.0,
         "emisColor":  [
@@ -2803,6 +2804,7 @@
                           1.0,
                           1.0
                       ],
+        "map":  "tex/pantalla_bake.jpg",
         "ru":  2.26677,
         "rv":  3.6905,
         "rot":  0.0,

@@ -255,10 +255,10 @@ function screenTexture() {
 // materiales exteriores del pasillo
 let _deck = null, _railing = null;
 function deckMaterial() {
-  if (!_deck) { _deck = new THREE.MeshPhysicalMaterial({ map: texT("tex/Nogal_vertical_4K_Color.jpg", true, 0.35, 2.2, 0), roughness: 0.62, color: new THREE.Color(0.78, 0.62, 0.48), clearcoat: 0.25, clearcoatRoughness: 0.4 }); if (texCache.has("tex/Nogal_vertical_4K_Relieve.jpg") || true) { _deck.bumpMap = texT("tex/Nogal_vertical_4K_Relieve.jpg", false, 0.35, 2.2, 0); _deck.bumpScale = 1.5; } }
+  if (!_deck) { _deck = new THREE.MeshPhysicalMaterial({ map: texT("tex/deck_tablas.jpg", true, 0.3, 0.3, 0), roughness: 0.6, color: new THREE.Color(0.82, 0.7, 0.58), clearcoat: 0.25, clearcoatRoughness: 0.4, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }); if (texCache.has("tex/Nogal_vertical_4K_Relieve.jpg") || true) { _deck.bumpMap = texT("tex/deck_tablas_relieve.jpg", false, 0.3, 0.3, 0); _deck.bumpScale = 2.5; } }
   return _deck;
 }
-function railingMaterial() { if (!_railing) _railing = new THREE.MeshPhysicalMaterial({ color: 0x141414, roughness: 0.55, metalness: 0.6, clearcoat: 0.2, clearcoatRoughness: 0.5 }); return _railing; }
+function railingMaterial() { if (!_railing) _railing = new THREE.MeshPhysicalMaterial({ color: 0x0a0a0a, roughness: 0.72, metalness: 0.15, envMapIntensity: 0.25, specularIntensity: 0.35 }); return _railing; }   // pintura negra mate
 function buildMaterial(d) {
   const col = new THREE.Color().setRGB(d.color[0], d.color[1], d.color[2], THREE.SRGBColorSpace);
   if (d.mirror) return new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.02, userData: { mirror: true } });
@@ -306,8 +306,12 @@ function buildMaterial(d) {
     m.transmission = 0.22; m.thickness = 0.003; m.attenuationColor = col.clone().multiplyScalar(1.4); m.attenuationDistance = 0.004;
     m.userData.leaf = true;
   }
-  if (d.paper) { m.side = THREE.FrontSide; m.sheen = 0; m.envMapIntensity = 0.3; m.specularIntensity = 0.25; m.userData.bumpBase = 0.6; }
-  if (d.paintedMetal) { m.metalness = 0.65; m.roughness = 0.34; m.clearcoat = 0.4; m.clearcoatRoughness = 0.25; }
+  if (d.paper || /Papel higienico|Carton tubo/i.test(d.name)) {   // papel opaco: se ve por ambas caras (las normales del rollo vienen invertidas)
+    m.side = THREE.DoubleSide; m.sheen = 0; m.transmission = 0; m.transparent = false; m.opacity = 1; m.envMapIntensity = 0.3; m.specularIntensity = 0.2; m.roughness = 0.95; m.userData.bumpBase = 0.6;
+  }
+  if (d.paintedMetal) { m.metalness = 0.65; m.roughness = 0.34; m.clearcoat = 0.4; m.clearcoatRoughness = 0.25; m.side = THREE.DoubleSide; }
+  // lámpara de mesa: pantalla de metal verde por dentro y por fuera (no se ve el interior crema)
+  if (/Ceren - Esmalte crema interior/i.test(d.name)) { m.color.setRGB(0.40, 0.50, 0.34, THREE.SRGBColorSpace); m.metalness = 0.65; m.roughness = 0.38; m.map = null; m.side = THREE.DoubleSide; }
   if (d.mirror) { m.userData.mirror = true; }
   const nm = d.name || "";
   // --- maletas: policarbonato lacado y aluminio cepillado
@@ -321,11 +325,11 @@ function buildMaterial(d) {
   if (/Tela rayas/i.test(nm)) { m.map = texT("tex/Sabana_percal_1K.jpg", true, 9, 9, 0); m.bumpMap = texT("tex/Sabana_percal_relieve_1K.jpg", false, 9, 9, 0); m.bumpScale = 1.2; m.color.setRGB(0.95, 0.93, 0.88, THREE.SRGBColorSpace); m.sheen = 1; m.sheenRoughness = 0.45; m.roughness = 0.95; m.side = THREE.DoubleSide; m.specularIntensity = 0.25; }
   if (/METAL DO CABIDE/i.test(nm)) { m.metalness = 1; m.roughness = 0.18; m.color.setRGB(0.85, 0.86, 0.88, THREE.SRGBColorSpace); }
   // --- portátil: aluminio anodizado cepillado, pantalla de vidrio, teclado mate
-  if (/^Material[14] - Mueble TV/.test(nm)) { m.metalness = 1; m.roughness = 0.26; m.anisotropy = 0.85; m.anisotropyRotation = Math.PI / 2; m.color.setRGB(0.74, 0.75, 0.77, THREE.SRGBColorSpace); m.clearcoat = 0.2; }
-  if (/^Color M08 - Mueble TV/.test(nm)) {   // pantalla del portátil encendida, vidrio con reflejos
-    m.color.setRGB(0.01, 0.01, 0.012, THREE.SRGBColorSpace); m.roughness = 0.03; m.clearcoat = 1; m.clearcoatRoughness = 0.02; m.envMapIntensity = 1.0;
-    m.emissiveMap = screenTexture(); m.emissive = new THREE.Color(1, 1, 1); m.emissiveIntensity = 0.9;
-  }
+  // portátil: teclado y pantalla con las imágenes reales de Revit (teclado_bake / pantalla_bake)
+  if (/^Material1 - Mueble TV/.test(nm)) { m.color.set(0xffffff); m.roughness = 0.45; m.metalness = 0; m.clearcoat = 0.15; m.side = THREE.DoubleSide; if (m.map) m.map.anisotropy = 16; }
+  if (/^Material4 - Mueble TV/.test(nm)) { m.color.set(0xffffff); m.roughness = 0.05; m.metalness = 0; m.clearcoat = 1; m.clearcoatRoughness = 0.03; m.side = THREE.DoubleSide;
+    if (m.map) { m.emissiveMap = m.map; m.emissive = new THREE.Color(1, 1, 1); m.emissiveIntensity = 0.55; } }
+  if (/^Color M0[48] - Mueble TV/.test(nm)) { m.metalness = 0.9; m.roughness = 0.3; m.anisotropy = 0.7; m.color.setRGB(0.55, 0.56, 0.58, THREE.SRGBColorSpace); }
   if (/^Color M0[14] - Mueble TV/.test(nm)) { m.roughness = 0.6; m.specularIntensity = 0.3; }
   // --- baño: cerámica esmaltada, porcelana, mármol y griferías con brillo real
   if (/cer.mica esmaltada|Baldosa ba/i.test(nm)) { m.clearcoat = 0.85; m.clearcoatRoughness = 0.12; m.roughness = Math.min(m.roughness, 0.35); }
@@ -361,7 +365,7 @@ function setupGarden(root) {
   // césped
   const gt = texT("tex/exterior_cesped.jpg", true, 14, 14, 0);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.MeshStandardMaterial({ map: gt, roughness: 0.95, color: 0xbfcfa8 }));
-  ground.rotation.x = -Math.PI / 2; ground.position.copy(win).addScaledVector(EASTv, 8.6); ground.position.y = -0.04;
+  ground.rotation.x = -Math.PI / 2; ground.position.copy(win).addScaledVector(EASTv, 8.6); ground.position.y = -3.16;   // nivel real del terreno (piso de la habitación a +3,15 m)
   ground.rotation.z = Math.atan2(EASTv.z, EASTv.x); ground.receiveShadow = true; scene.add(ground);
   return;   // (las palmas copiadas se sustituyeron por vegetación tropical real)
   const srcs = [];
@@ -454,6 +458,7 @@ loader.load("contexto.glb", (g) => {
   });
   scene.add(r); r.updateMatrixWorld(true);
   r.traverse(o => { if (o.isMesh && o.castShadow) { o.geometry.computeBoundsTree(); colliders.push(o); } });
+  contextReady();
 });
 // vegetación tropical real (Poly Haven) frente a la ventana este y a la puerta corrediza norte
 const fbx = new FBXLoader(manager);
@@ -466,8 +471,16 @@ function vegMaterial(dir, name, isLeaf) {
   return mat;
 }
 const EASTd = new THREE.Vector3(0.883, 0, 0.469), NORTHd = new THREE.Vector3(0.469, 0, -0.883);
+let contextReady; const contextLoaded = new Promise(r => contextReady = r);
+// apoya un punto (x,z) sobre la superficie real que haya debajo (jardinera, terreno)
+function surfaceY(x, z, minY, maxY) {
+  const rc = new THREE.Raycaster(new THREE.Vector3(x, 0.5, z), new THREE.Vector3(0, -1, 0), 0, 6);
+  const hits = rc.intersectObjects(colliders, false).filter(h => h.point.y <= maxY && h.point.y >= minY);
+  return hits.length ? hits[0].point.y : null;
+}
 function plantAt(dir, file, spots, targetH) {
-  fbx.load(`veg/${dir}/${file}`, obj => {
+  fbx.load(`veg/${dir}/${file}`, async obj => {
+    await contextLoaded;
     const leaf = vegMaterial(dir, dir === "island_tree_02" ? "leaves_diff.jpg" : `${dir}_diff_2k.jpg`, true);
     const bark = dir === "island_tree_02" ? vegMaterial(dir, "branches_diff.jpg", false) : null;
     const trunk = dir === "island_tree_02" ? vegMaterial(dir, "island_tree_02_diff_2k.jpg", false) : null;
@@ -477,27 +490,43 @@ function plantAt(dir, file, spots, targetH) {
       o.castShadow = true; o.receiveShadow = true; } });
     const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3());
     const s0 = targetH / Math.max(size.y, 1e-3);
-    spots.forEach(([base, e, n, k, rot]) => {
+    const list = typeof spots === "function" ? spots() : spots;
+    list.forEach(([base, e, n, k, rot, yRange]) => {
       const c = obj.clone();
       c.scale.setScalar(s0 * k);
       const b2 = new THREE.Box3().setFromObject(c), ctr = b2.getCenter(new THREE.Vector3());
       c.position.sub(new THREE.Vector3(ctr.x, b2.min.y, ctr.z));
       const g = new THREE.Group(); g.add(c);
-      g.position.copy(base).addScaledVector(EASTd, e).addScaledVector(NORTHd, n); g.position.y = -0.02; g.rotation.y = rot;
+      g.position.copy(base).addScaledVector(EASTd, e).addScaledVector(NORTHd, n);
+      const [lo, hi] = yRange || [-3.6, -2.0];
+      const y = surfaceY(g.position.x, g.position.z, lo, hi);
+      if (y === null) return;                     // sin superficie debajo: no se coloca (nada flota)
+      g.position.y = y; g.rotation.y = rot;
       scene.add(g);
     });
   });
 }
 {
-  const W = M(54335, 3775, 4400), D = M(54241, 4099, 4400);
-  // ventana este: macizo de arbustos y helechos
-  plantAt("shrub_01", "shrub_01_2k.fbx", [[W, 1.3, -0.6, 1.0, 0.3], [W, 2.4, 1.1, 1.1, 1.9]], 0.9);
-  plantAt("shrub_02", "shrub_02_2k.fbx", [[W, 1.6, 0.8, 1.0, 1.2], [D, 2.2, 1.8, 1.0, 2.6]], 1.1);
-  plantAt("shrub_03", "shrub_03_2k.fbx", [[W, 1.1, 0.0, 1.0, 0.7], [D, 1.6, -1.4, 0.9, 0.2]], 0.7);
-  plantAt("shrub_04", "shrub_04_2k.fbx", [[W, 2.8, -1.4, 1.2, 2.2], [D, -1.6, 2.2, 1.0, 1.1]], 1.2);
-  plantAt("fern_02", "fern_02_2k.fbx", [[W, 0.9, -1.2, 1.0, 0.0], [W, 0.95, 1.3, 1.0, 1.5], [D, 1.3, 1.6, 1.0, 0.8], [D, -1.2, 1.5, 1.0, 2.0]], 0.6);
-  // frente a la puerta corrediza: árbol tropical
-  plantAt("island_tree_02", "island_tree_02_2k.fbx", [[D, -1.0, 6.0, 1.0, 0.5], [W, 6.0, 2.5, 0.85, 2.1]], 7.5);
+  const W = M(54335, 3775, 4400), D = M(54241, 4099, 4400), O = new THREE.Vector3();
+  // jardinera del hotel junto a la habitación: "Muro básico Genérico - 600 mm (banca/jardinera)" (parte superior a 41,30 m)
+  const planterBoxes = [[54674.5, 5264.95, 54841.5, 5496.43], [55007.1, 5384.37, 55292.7, 5829.08], [54674.5, 5544.61, 54958.9, 5829.08]];
+  const planterSpots = (seed) => () => {
+    const out = []; let i = 0;
+    planterBoxes.forEach(([x0, y0, x1, y1]) => {
+      for (let fx = 0.15; fx < 0.9; fx += 0.24) for (let fy = 0.15; fy < 0.9; fy += 0.24) {
+        if ((i++ + seed) % 4 !== 0) continue;
+        const p = M(x0 + (x1 - x0) * fx, y0 + (y1 - y0) * fy, 4400);
+        out.push([p, 0, 0, 0.85 + ((i * 7) % 5) / 10, i * 1.3, [-2.85, -2.45]]);
+      }
+    });
+    return out;
+  };
+  plantAt("shrub_01", "shrub_01_2k.fbx", planterSpots(0), 0.9);
+  plantAt("shrub_02", "shrub_02_2k.fbx", planterSpots(1), 1.1);
+  plantAt("shrub_04", "shrub_04_2k.fbx", planterSpots(2), 1.2);
+  plantAt("fern_02", "fern_02_2k.fbx", planterSpots(3), 0.6);
+  // árboles tropicales en el terreno real (no flotan)
+  plantAt("island_tree_02", "island_tree_02_2k.fbx", [[D, -1.0, 7.0, 1.0, 0.5, [-3.6, -2.0]], [W, 6.5, 2.5, 0.85, 2.1, [-3.6, -2.0]]], 7.5);
 }
 // techo de bambú (cañas reales) en archivo aparte
 loader.load("techo_bambu.glb", (g) => {
@@ -511,7 +540,7 @@ loader.load("habitacion.glb", (gltf) => {
   root.position.set(-ORIGIN.x / 100, -ORIGIN.z / 100, ORIGIN.y / 100);
   root.updateMatrixWorld(true);
   root.traverse(o => {
-    if (/Puerta_ba|Puerta ba/i.test(o.name || "") && !door.obj) door.obj = o;
+    if (/^[\s_]*Puerta[_ ]ba/i.test(o.name || "") && !door.obj) door.obj = o;   // solo la hoja (el marco quedó como objeto aparte y fijo)
     if (o.isMesh) {
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       const nm = mats.map(m => matFor(m.name) || m);
@@ -522,8 +551,11 @@ loader.load("habitacion.glb", (gltf) => {
       o.receiveShadow = true;
       if (ml.some(m => m.userData && m.userData.mirror)) mirrorMesh = o;
       // borde del pasillo exterior (visto por la ventana): madera
-      if (/100.mm.*borde/i.test((o.name || "") + " " + (o.parent?.name || ""))) o.material = Array.isArray(o.material) ? o.material.map(() => deckMaterial()) : deckMaterial();
-      ml.forEach(m => { if (m.userData && m.userData.suitcase) { const b = new THREE.Box3().setFromObject(o); m.userData.wheelY.value = Math.max(m.userData.wheelY.value, b.min.y + 0.055); } });
+      const onm = (o.name || "") + " " + (o.parent?.name || "");
+      // pasillo exterior: losa genérica y borde en madera (detrás de los pisos interiores coplanares)
+      if (/100.mm.*borde|Suelo.gen/i.test(onm)) o.material = Array.isArray(o.material) ? o.material.map(() => deckMaterial()) : deckMaterial();
+      if (/Barandilla|barandal|Pasamanos/i.test(onm)) o.material = Array.isArray(o.material) ? o.material.map(() => railingMaterial()) : railingMaterial();
+      ml.forEach(m => { if (m.userData && m.userData.suitcase) { const b = new THREE.Box3().setFromObject(o); m.userData.wheelY.value = Math.max(m.userData.wheelY.value, b.min.y + 0.085); } });
       if (/Perfil LED nicho/i.test(o.name || "") || /Perfil_LED_nicho/i.test(o.parent?.name || "")) nicheMesh = nicheMesh || o;
       if (/Espejo marco/i.test(o.name || "") || /Espejo_marco/i.test(o.parent?.name || "")) mirrorObj = mirrorObj || o;
       const transparent = ml.every(m => m.transparent && m.opacity < 0.5);
