@@ -2,3 +2,4 @@
 materials_raw.json
 build_materials.ps1
 publish.ps1
+*.log
