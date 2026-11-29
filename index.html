@@ -306,7 +306,7 @@ function buildMaterial(d) {
   if (d.mirror) return new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.02, userData: { mirror: true } });
   if (d.glass) {
     const isWindow = /Vidrio( corredera)?__|templado|Mampara/i.test(d.name);
-    if (isWindow) return new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, metalness: 0, transparent: true, opacity: 0.12, envMapIntensity: 1.2, depthWrite: false });
+    if (isWindow) return new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, metalness: 0, transparent: true, opacity: 0.05, envMapIntensity: 0.6, depthWrite: false });
     return new THREE.MeshPhysicalMaterial({ color: col, roughness: d.rough ?? 0.06, metalness: 0, transmission: 1, thickness: 0.008, ior: 1.5, attenuationColor: col, attenuationDistance: 0.05, transparent: true });
   }
   const m = new THREE.MeshPhysicalMaterial({
@@ -601,31 +601,43 @@ async function buildPlanterGarden() {
   const sg = new THREE.Group(); sg.add(soil);
   sg.position.copy(C0).addScaledVector(EASTd, (ew + ee) / 2).addScaledVector(NORTHd, (n0 + n1) / 2); sg.position.y = soilY;
   sg.rotation.y = Math.atan2(-EASTd.z, EASTd.x); soil.receiveShadow = true; scene.add(sg);
-  // plantas
-  const [cone, bush, fern] = await Promise.all([loadVariants("shrub_04", "shrub_04_2k.fbx"), loadVariants("shrub_02", "shrub_02_2k.fbx"), loadVariants("fern_02", "fern_02_2k.fbx")]);
-  const depth = ee - ew, backE = ee - Math.min(0.28, depth * 0.3), frontE = ew + Math.min(0.24, depth * 0.28), midE = (ew + ee) / 2;
-  const place = (obj, e, n, rot) => { const g = obj; g.position.copy(C0).addScaledVector(EASTd, e).addScaledVector(NORTHd, n); g.position.y = soilY; g.rotation.y = rot; scene.add(g); };
-  const maxR = e => Math.max(0.12, Math.min(e - WALL_E - 0.08, ee - e - 0.02 + 0.25));
+  // plantas tropicales reales escaneadas (Poly Haven, CC0), como en la referencia
+  const ph = id => new Promise(res => loader.load(`veg/ph/${id}/${id}.gltf`, g => {
+    g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true;
+      const ms = Array.isArray(o.material) ? o.material : [o.material];
+      ms.forEach(m => { m.side = THREE.DoubleSide; if (m.map) { m.map.anisotropy = 8; } if (m.transparent || m.alphaTest > 0) { m.alphaTest = Math.max(m.alphaTest, 0.4); m.transparent = false; } m.envMapIntensity = 0.7; }); } });
+    res(g.scene); }, undefined, () => res(null)));
+  const [anthurium, calathea, pachira, grass, iceplant, sorrel, fernV] = await Promise.all([
+    ph("anthurium_botany_01"), ph("calathea_orbifolia_01"), ph("pachira_aquatica_01"), ph("grass_medium_02"), ph("crystalline_iceplant"), ph("shrub_sorrel_01"),
+    loadVariants("fern_02", "fern_02_2k.fbx")]);
+  const cordyline = () => rosette({ n: 16, len: 0.5, lenVar: 0.25, width: 0.15, curve: 0.25, tiltMin: 0.15, tiltMax: 0.9, color: 0x7a2236, rough: 0.45, sheen: 0.3, clear: 0.2 });
+  const strap = () => rosette({ n: 40, len: 0.7, lenVar: 0.35, width: 0.028, curve: 0.45, tiltMin: 0.05, tiltMax: 0.9, color: 0x4f7d3a });
+  const depth = ee - ew, backE = ee - Math.min(0.3, depth * 0.3), frontE = ew + Math.min(0.2, depth * 0.25), midE = (ew + ee) / 2;
+  const place = (obj, e, n, rot) => { if (!obj) return; const g = obj; g.position.copy(C0).addScaledVector(EASTd, e).addScaledVector(NORTHd, n); g.position.y = soilY; g.rotation.y = rot; scene.add(g); };
+  const maxR = e => Math.max(0.12, Math.min(e - WALL_E - 0.08, ee - e + 0.3));
+  const cl = t => t ? t.clone(true) : null;
   let i = 0;
-  // segunda fila baja, densa, junto al borde delantero (suculentas y pastos)
-  for (let n = n0 + 0.15, j = 0; n <= n1 - 0.12; n += 0.26, j++) {
-    const e2 = frontE + 0.12 + ((j * 37) % 7) / 70;
-    if (j % 2) place(sized(PLANT_TYPES.agave(), 0.22 + (j % 3) * 0.05, maxR(e2)), e2, n, j * 0.8);
-    else place(sized(PLANT_TYPES.pasto(), 0.3 + (j % 4) * 0.05, maxR(e2)), e2, n, j * 1.1);
+  // fila trasera: follaje tropical alto (pachira y anthurium de hoja grande)
+  for (let n = n0 + 0.25; n <= n1 - 0.2; n += 0.45, i++) {
+    if (i % 2 === 0) place(pachira ? sized(cl(pachira), 1.9 + (i % 3) * 0.2, maxR(backE) * 1.3) : null, backE, n, i * 1.7);
+    else place(anthurium ? sized(cl(anthurium), 1.35, maxR(backE) * 1.3) : null, backE, n, i * 0.9);
   }
-  for (let n = n0 + 0.3; n <= n1 - 0.25; n += 0.38, i++) {
-    // fila trasera: alternan yuca alta, arbusto cónico y dracena
-    const kind = i % 3;
-    if (kind === 0) place(sized(PLANT_TYPES.yuca(), 1.6 + (i % 2) * 0.3, maxR(backE)), backE, n, i * 1.3);
-    else if (kind === 1 && cone.length) place(sized(cone[i % cone.length].clone(), 1.15, maxR(backE)), backE, n, i * 0.7);
-    else place(sized(PLANT_TYPES.dracena(), 1.0, maxR(backE)), backE, n, i * 0.9);
-    // fila delantera: agaves azulados, helechos y pastos
-    const f = i % 3;
-    if (f === 0) place(sized(PLANT_TYPES.agave(), 0.32, maxR(frontE)), frontE, n + 0.12, i);
-    else if (f === 1 && fern.length) place(sized(fern[i % fern.length].clone(), 0.45, maxR(frontE)), frontE, n - 0.05, i * 2);
-    else place(sized(PLANT_TYPES.pasto(), 0.42, maxR(frontE)), frontE, n + 0.1, i * 1.7);
-    if (i % 2 === 0) place(sized(PLANT_TYPES.agave(), 0.26, maxR(midE)), midE, n + 0.3, i * 0.5);
-    else if (bush.length) place(sized(bush[i % bush.length].clone(), 0.6, maxR(midE)), midE, n + 0.28, i);
+  // fila media: calathea, cordyline roja, hojas de cinta y acedera
+  i = 0;
+  for (let n = n0 + 0.4; n <= n1 - 0.25; n += 0.36, i++) {
+    const k = i % 4, e = midE + ((i * 29) % 5 - 2) * 0.03;
+    if (k === 0) place(calathea ? sized(cl(calathea), 0.75, maxR(e)) : null, e, n, i);
+    else if (k === 1) place(sized(cordyline(), 0.62, maxR(e)), e, n, i * 1.3);
+    else if (k === 2) place(sized(strap(), 0.75, maxR(e)), e, n, i * 0.6);
+    else place(sorrel ? sized(cl(sorrel), 0.4, maxR(e)) : null, e, n, i * 2.2);
+  }
+  // fila delantera: pasto, suculenta cubresuelos y helecho, densos junto al borde
+  i = 0;
+  for (let n = n0 + 0.12; n <= n1 - 0.1; n += 0.22, i++) {
+    const k = i % 3, e = frontE + ((i * 17) % 4) * 0.025;
+    if (k === 0) place(grass ? sized(cl(grass), 0.35, maxR(e)) : null, e, n, i);
+    else if (k === 1) place(iceplant ? sized(cl(iceplant), 0.16, maxR(e)) : null, e, n, i * 1.5);
+    else place(fernV.length ? sized(fernV[i % fernV.length].clone(), 0.4, maxR(e)) : null, e, n, i * 0.7);
   }
   // luces cálidas al pie de las plantas altas (como en la referencia)
   for (let n = n0 + 0.3; n <= n1 - 0.25; n += 1.65) {
@@ -718,12 +730,12 @@ function plantAt(dir, file, spots, targetH) {
   // jardinera de concreto junto a la habitación (ventana este): arbustos y helechos
   // composición como la foto de referencia (yucas, arbustos cónicos, agaves, helechos, pastos, luces al pie)
   Promise.all([contextLoaded, roomLoaded]).then(buildPlanterGarden);
-  plantAt("shrub_01", "shrub_01_2k.fbx", planterSpots(0), 0.9);
-  plantAt("shrub_02", "shrub_02_2k.fbx", planterSpots(1), 1.1);
-  plantAt("shrub_04", "shrub_04_2k.fbx", planterSpots(2), 1.2);
-  plantAt("fern_02", "fern_02_2k.fbx", planterSpots(3), 0.6);
+  // (vegetación fuera de la jardinera retirada) plantAt("shrub_01", "shrub_01_2k.fbx", planterSpots(0), 0.9);
+  // (vegetación fuera de la jardinera retirada) plantAt("shrub_02", "shrub_02_2k.fbx", planterSpots(1), 1.1);
+  // (vegetación fuera de la jardinera retirada) plantAt("shrub_04", "shrub_04_2k.fbx", planterSpots(2), 1.2);
+  // (vegetación fuera de la jardinera retirada) plantAt("fern_02", "fern_02_2k.fbx", planterSpots(3), 0.6);
   // árboles tropicales en el terreno real (no flotan)
-  plantAt("island_tree_02", "island_tree_02_2k.fbx", [[D, -1.0, 7.0, 1.0, 0.5, [-3.6, -2.0]], [W, 6.5, 2.5, 0.85, 2.1, [-3.6, -2.0]]], 7.5);
+  // (vegetación fuera de la jardinera retirada) plantAt("island_tree_02", "island_tree_02_2k.fbx", [[D, -1.0, 7.0, 1.0, 0.5, [-3.6, -2.0]], [W, 6.5, 2.5, 0.85, 2.1, [-3.6, -2.0]]], 7.5);
 }
 // techo de bambú (cañas reales) en archivo aparte
 loader.load("techo_bambu.glb", (g) => {
