@@ -112,7 +112,7 @@
       <div class="seg glass"><button id="lightBtn" class="on" aria-label="Panel de luz">⚙<span class="txt"> Ajustar luz</span></button><button id="fsBtn" class="compact-only" aria-label="Pantalla completa" hidden>⛶</button><button id="menuBtn" class="compact-only" aria-label="Ambientes y calidad">☰</button></div>
     </div>
     <div class="more">
-      <div class="seg glass" id="quality"><button data-v="alta">Alta calidad</button><button data-v="ligera">Ligera</button></div>
+      <div class="seg glass" id="quality"><button data-v="ultra">Ultra</button><button data-v="alta">Alta</button><button data-v="ligera">Ligera</button></div>
       <div class="seg glass" id="presets" style="flex-wrap:wrap;max-width:260px;justify-content:flex-end">
         <button data-p="manana">Mañana</button><button data-p="mediodia">Mediodía</button><button data-p="tarde">Tarde</button><button data-p="atardecer">Atardecer</button><button data-p="noche">Noche</button><button data-p="celosia">☀ Sol por la celosía</button>
       </div>
@@ -175,8 +175,10 @@ const M = (x, y, z) => new THREE.Vector3((x - ORIGIN.x) / 100, (z - ORIGIN.z) / 
 const TOUCH = matchMedia("(hover: none) and (pointer: coarse)").matches;
 const MOBILE = TOUCH || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 const QUALITY = {
-  alta:   { pr: Math.min(devicePixelRatio, 2),    shadow: 4096, composer: true },
-  ligera: { pr: Math.min(devicePixelRatio, 1.5),  shadow: 2048, composer: false }
+  // ultra: supermuestreo (se dibuja por encima de la resolución de la pantalla), sombras 8K y oclusión con más muestras
+  ultra:  { pr: Math.min(devicePixelRatio * 1.75, 3),  shadow: 8192, composer: true,  ao: 24, label: "Calidad ultra" },
+  alta:   { pr: Math.min(devicePixelRatio * 1.25, 2),  shadow: 4096, composer: true,  ao: 16, label: "Calidad alta" },
+  ligera: { pr: Math.min(devicePixelRatio, 1.5),       shadow: 2048, composer: false, ao: 0,  label: "Calidad ligera" }
 };
 let quality = MOBILE ? "ligera" : "alta";
 { const qq = new URLSearchParams(location.search).get("calidad"); if (QUALITY[qq]) quality = qq; }
@@ -217,7 +219,7 @@ const sun = new THREE.DirectionalLight(0xfff0d8, 3.2);
 sun.position.copy(M(54090 + 880, 3886 - 475, 4400 + 520));
 sun.target.position.set(0, 0, 0);
 sun.castShadow = true;
-sun.shadow.mapSize.set(QUALITY[quality].shadow, QUALITY[quality].shadow);
+{ const s0 = Math.min(QUALITY[quality].shadow, renderer.capabilities.maxTextureSize); sun.shadow.mapSize.set(s0, s0); }
 Object.assign(sun.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 30 });
 sun.shadow.bias = -0.00025; sun.shadow.normalBias = 0.012;
 sun.shadow.radius = 1.5;
@@ -384,6 +386,22 @@ function fitImageToQuad(mesh, vDir, url, emissive, facing) {
   mesh.material = m;
   return { c, nrm };
 }
+// persianas: UV nuevas a lo largo de la persiana (las del modelo venían proyectadas en diagonal)
+// u = altura (cruza las cañas), v = distancia a lo largo del muro (sigue las cañas)
+function blindUV(o) {
+  const ml = Array.isArray(o.material) ? o.material : [o.material];
+  const m = ml.find(x => x.userData && x.userData.blindUV); if (!m) return;
+  const [sx, sy] = m.userData.uvScale || [5.7, 0.9];
+  o.updateMatrixWorld(true);
+  const pos = o.geometry.attributes.position, n = pos.count, v = new THREE.Vector3();
+  const sz = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+  const E = new THREE.Vector3(0.883, 0, 0.469), N = new THREE.Vector3(0.469, 0, -0.883);
+  const ext = d => Math.abs(sz.x * d.x) + Math.abs(sz.z * d.z);
+  const along = ext(E) > ext(N) ? E : N;
+  const uv = new Float32Array(n * 2);
+  for (let i = 0; i < n; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); uv[i * 2] = v.y * sx; uv[i * 2 + 1] = (v.x * along.x + v.z * along.z) * sy; }
+  o.geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+}
 function setupLaptop() {
   const { keys, screen } = laptopParts;
   if (!keys || !screen) return;
@@ -461,6 +479,33 @@ function buildMaterial(d) {
   if (d.mirror) { m.userData.mirror = true; }
   const nm = d.name || "";
   m.name = nm;
+  // --- persianas enrollables de bambú cedro: cañas reales en horizontal, fibra, lacado suave y luz cálida a contraluz
+  if (/^Persiana/i.test(nm)) {
+    m.userData.blindUV = true; m.normalMap = null; m.roughnessMap = null; m.side = THREE.DoubleSide;
+    if (/tablilla|cabezal/i.test(nm)) {
+      const cab = /cabezal/i.test(nm);
+      m.map = texT(cab ? "tex/Bambu_E_tostado_color.jpg" : "tex/Bambu_A_color.jpg", true, 1, 1, 0);
+      m.bumpMap = texT("tex/bamboo_relieve.jpg", false, 1, 1, 0); m.userData.bumpBase = 0.9; bumped.push(m);
+      m.color.setRGB(cab ? 0.86 : 0.97, cab ? 0.68 : 0.79, cab ? 0.50 : 0.60, THREE.SRGBColorSpace);   // tono cedro sobre la caña
+      m.roughness = 0.56; m.metalness = 0; m.clearcoat = 0.2; m.clearcoatRoughness = 0.42;
+      m.sheen = 0.4; m.sheenRoughness = 0.5; m.sheenColor = new THREE.Color(1.0, 0.84, 0.6);
+      m.specularIntensity = 0.5; m.envMapIntensity = 0.5;
+      m.userData.uvScale = [5.7, 0.9];   // ~7 mm por caña, nudos cada ~35 cm
+      if (!cab) { m.transmission = 0.28; m.thickness = 0.003; m.ior = 1.45; m.attenuationColor = new THREE.Color(0.95, 0.58, 0.26); m.attenuationDistance = 0.004; transmissiveMat(m, 1); }
+    } else if (/Cordon|Hilo/i.test(nm)) {   // cordón de algodón crudo y urdimbre de fibra natural
+      const hilo = /Hilo/i.test(nm);
+      m.map = null;
+      m.bumpMap = texT("tex/Sabana_percal_relieve_1K.jpg", false, 1, 1, 0); m.userData.bumpBase = 0.8; bumped.push(m);
+      if (hilo) m.color.setRGB(0.32, 0.23, 0.14, THREE.SRGBColorSpace); else m.color.setRGB(0.86, 0.81, 0.70, THREE.SRGBColorSpace);
+      m.roughness = 0.95; m.sheen = 1; m.sheenRoughness = 0.55; m.sheenColor = m.color.clone().lerp(new THREE.Color(1, 1, 1), 0.5);
+      m.specularIntensity = 0.2; m.envMapIntensity = 0.35; m.clearcoat = 0;
+      m.userData.uvScale = [60, 60];
+    } else if (/tirador/i.test(nm)) {   // tirador de madera aceitada
+      m.map = texT("tex/Roble_natural_2K.jpg", true, 1, 1, 0); m.color.setRGB(0.78, 0.62, 0.46, THREE.SRGBColorSpace);
+      m.roughness = 0.45; m.clearcoat = 0.35; m.clearcoatRoughness = 0.2;
+      m.userData.uvScale = [8, 8];
+    }
+  }
   // --- maletas: policarbonato lacado y aluminio cepillado
   if (/plastic.orange/i.test(nm)) {   // ropa naranja colgada: algodón de trama fina
     m.map = texT("tex/Sabana_percal_1K.jpg", true, 9, 9, 0); m.bumpMap = texT("tex/Sabana_percal_relieve_1K.jpg", false, 9, 9, 0);
@@ -547,7 +592,7 @@ function setupBathroom() {
     let w = 0, h = box.max.y - box.min.y; const v = new THREE.Vector3(); let lo = Infinity, hi = -Infinity;
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(mirrorMesh.matrixWorld); const d = v.dot(side); lo = Math.min(lo, d); hi = Math.max(hi, d); }
     w = hi - lo;
-    const rw = MOBILE ? 512 : 1024;
+    const rw = MOBILE ? 512 : 2048;
     const refl = new Reflector(new THREE.PlaneGeometry(w, h), { textureWidth: rw, textureHeight: Math.round(rw * h / w), color: 0xc9cbcd, clipBias: 0.003 });
     refl.position.copy(ctr).addScaledVector(nrm, 0.004);
     refl.lookAt(refl.position.clone().add(nrm));
@@ -886,6 +931,7 @@ loader.load("habitacion.glb", (gltf) => {
       const onm = (o.name || "") + " " + (o.parent?.name || "");
       // portátil: la imagen del teclado y de la pantalla cubre la superficie UNA vez (no en mosaico)
       ml.forEach(m => { if (/^Material1 - Mueble TV/.test(m.name || "")) laptopParts.keys = o; if (/^Material4 - Mueble TV/.test(m.name || "")) laptopParts.screen = o; });
+      if (ml.some(m => m.userData && m.userData.blindUV)) blindUV(o);
       // pasillo exterior: losa genérica y borde en madera (detrás de los pisos interiores coplanares)
       if (/100.mm.*borde/i.test(onm)) { o.material = Array.isArray(o.material) ? o.material.map(() => concreteMaterial()) : concreteMaterial(); planterMeshes.push(o); }
       else if (/Suelo.gen/i.test(onm)) o.material = Array.isArray(o.material) ? o.material.map(() => deckMaterial()) : deckMaterial();
@@ -1046,7 +1092,7 @@ function tryInteract(nx = 0, ny = 0) { if (lookingAtDoor(nx, ny)) { toggleDoor()
 addEventListener("keydown", e => {
   // atajos (funcionan aunque el ratón esté capturado)
   if (e.code === "KeyN") setDay(!isDay);
-  if (e.code === "KeyM") setQuality(quality === "alta" ? "ligera" : "alta", true);
+  if (e.code === "KeyM") setQuality({ ligera: "alta", alta: "ultra", ultra: "ligera" }[quality], true);
   const pk = { Digit1: "manana", Digit2: "mediodia", Digit3: "tarde", Digit4: "atardecer", Digit5: "noche", Digit6: "celosia" }[e.code];
   if (pk) document.querySelector(`#presets button[data-p="${pk}"]`)?.click();
   if (e.code === "KeyE" || e.code === "Enter") tryInteract();
@@ -1200,11 +1246,12 @@ function setQuality(q, user) {
   const changed = q !== quality; quality = q;
   document.querySelectorAll("#quality button").forEach(x => x.classList.toggle("on", x.dataset.v === q));
   useComposer = QUALITY[q].composer;
-  const s = QUALITY[q].shadow;
+  const s = Math.min(QUALITY[q].shadow, renderer.capabilities.maxTextureSize);
+  if (QUALITY[q].ao) gtao.updateGtaoMaterial({ samples: QUALITY[q].ao });
   if (sun.shadow.mapSize.x !== s) { sun.shadow.mapSize.set(s, s); sun.shadow.map?.dispose(); sun.shadow.map = null; }
   if (changed) applyTransmission();
   prScale = 1; applyPixelRatio();
-  if (user) { try { localStorage.setItem("namay-calidad", q); } catch (e) {} toast(q === "alta" ? "Calidad alta" : "Calidad ligera"); setTimeout(() => toast(""), 1400); }
+  if (user) { try { localStorage.setItem("namay-calidad", q); } catch (e) {} toast(QUALITY[q].label); setTimeout(() => toast(""), 1400); }
 }
 document.querySelectorAll("#quality button").forEach(b => b.onclick = (e) => { e.stopPropagation(); setQuality(b.dataset.v, true); });
 setQuality(quality);
@@ -1388,7 +1435,7 @@ function adaptResolution(rawDt) {
   if (fpsT < 2) return;
   const fps = fpsN / fpsT; fpsT = 0; fpsN = 0;
   if (!ready || !start.classList.contains("hide") || document.hidden) return;
-  const minScale = quality === "ligera" ? 0.5 : 0.6;
+  const minScale = quality === "alta" ? 0.6 : 0.5;
   if (fps < 28 && prScale > minScale) { prScale = Math.max(minScale, prScale - 0.15); fpsGood = 0; applyPixelRatio(); }
   else if (fps > 52 && prScale < 1) { if (++fpsGood >= 2) { prScale = Math.min(1, prScale + 0.1); fpsGood = 0; applyPixelRatio(); } }
   else fpsGood = 0;
