@@ -521,9 +521,9 @@
     {
         "name":  "Lino blanco duvet__023",
         "color":  [
-                      0.839216,
-                      0.588235,
-                      0.478431
+                      0.93,
+                      0.9,
+                      0.83
                   ],
         "rough":  0.575,
         "metal":  0.0,
@@ -1622,7 +1622,8 @@
                           1.0
                       ],
         "gloss":  95,
-        "glass":  true
+        "glass":  true,
+        "mirror":  true
     },
     {
         "name":  "Porcelana sanitaria blanca - Inodoro__069",
@@ -1784,11 +1785,11 @@
     {
         "name":  "Acc baño - Papel higienico gofrado__077",
         "color":  [
-                      0.929412,
-                      0.929412,
-                      0.929412
+                      0.97,
+                      0.96,
+                      0.94
                   ],
-        "rough":  0.8725,
+        "rough":  0.92,
         "metal":  0.0,
         "trans":  0.0,
         "emis":  0.0,
@@ -1801,7 +1802,7 @@
         "bump":  "tex/paper_10cm.jpg",
         "bu":  3,
         "bv":  3,
-        "fabric":  true
+        "paper":  true
     },
     {
         "name":  "Acc baño - Madera interior clara__078",
@@ -2925,12 +2926,12 @@
     {
         "name":  "Lámpara Ceren - Cerámica esmaltada verde (Ceren)__135",
         "color":  [
-                      0.153811,
-                      0.20065,
-                      0.097073
+                      0.4,
+                      0.5,
+                      0.34
                   ],
-        "rough":  0.235,
-        "metal":  0.0,
+        "rough":  0.34,
+        "metal":  1,
         "trans":  0.0,
         "emis":  0.0,
         "emisColor":  [
@@ -2938,17 +2939,18 @@
                           1.0,
                           1.0
                       ],
-        "gloss":  90
+        "gloss":  90,
+        "paintedMetal":  true
     },
     {
         "name":  "Lámpara Ceren - Esmalte verde oliva (remate)__136",
         "color":  [
-                      0.411434,
-                      0.434587,
-                      0.281661
+                      0.4,
+                      0.5,
+                      0.34
                   ],
-        "rough":  0.2775,
-        "metal":  0.0,
+        "rough":  0.34,
+        "metal":  1,
         "trans":  0.0,
         "emis":  0.0,
         "emisColor":  [
@@ -2956,17 +2958,18 @@
                           1.0,
                           1.0
                       ],
-        "gloss":  85
+        "gloss":  85,
+        "paintedMetal":  true
     },
     {
         "name":  "Lámpara Ceren - Cerámica sin esmaltar (pie)__137",
         "color":  [
-                      0.675457,
-                      0.660287,
-                      0.611716
+                      0.4,
+                      0.5,
+                      0.34
                   ],
-        "rough":  0.9,
-        "metal":  0.0,
+        "rough":  0.34,
+        "metal":  1,
         "trans":  0.0,
         "emis":  0.0,
         "emisColor":  [
@@ -2974,7 +2977,8 @@
                           1.0,
                           1.0
                       ],
-        "gloss":  10
+        "gloss":  10,
+        "paintedMetal":  true
     },
     {
         "name":  "Lámpara Ceren - Baquelita negra__138",

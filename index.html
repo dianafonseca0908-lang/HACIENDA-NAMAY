@@ -98,6 +98,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { Sky } from "three/addons/objects/Sky.js";
+import { Reflector } from "three/addons/objects/Reflector.js";
 import GUI from "https://cdn.jsdelivr.net/npm/lil-gui@0.19.2/dist/lil-gui.esm.min.js";
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from "three-mesh-bvh";
 
@@ -116,7 +117,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.AgXToneMapping;
 renderer.toneMappingExposure = 1.15;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.VSMShadowMap;   // sombras de borde suave
+renderer.shadowMap.type = THREE.PCFShadowMap;   // sombras nítidas con borde suave (dibujan la celosía)
 document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -141,10 +142,10 @@ const sun = new THREE.DirectionalLight(0xfff0d8, 3.2);
 sun.position.copy(M(54090 + 880, 3886 - 475, 4400 + 520));
 sun.target.position.set(0, 0, 0);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.5, far: 30 });
-sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
-sun.shadow.radius = 6; sun.shadow.blurSamples = 16;
+sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 30 });
+sun.shadow.bias = -0.00025; sun.shadow.normalBias = 0.012;
+sun.shadow.radius = 1.5;
 scene.add(sun, sun.target);
 
 // cielo físico visto por las ventanas
@@ -236,6 +237,7 @@ function texT(url, srgb, ru, rv, rotDeg) {
 }
 function buildMaterial(d) {
   const col = new THREE.Color().setRGB(d.color[0], d.color[1], d.color[2], THREE.SRGBColorSpace);
+  if (d.mirror) return new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.02, userData: { mirror: true } });
   if (d.glass) {
     const isWindow = /Vidrio( corredera)?__|templado|Mampara/i.test(d.name);
     if (isWindow) return new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, metalness: 0, transparent: true, opacity: 0.12, envMapIntensity: 1.2, depthWrite: false });
@@ -259,7 +261,16 @@ function buildMaterial(d) {
     if (m.bumpMap) { m.userData.bumpBase = 3.0; }
     m.side = THREE.DoubleSide;
   }
-  if (d.leaf) { m.side = THREE.DoubleSide; m.roughness = 0.42; m.clearcoat = 0.35; m.clearcoatRoughness = 0.35; m.sheen = 0.25; m.sheenColor = new THREE.Color(0.75, 0.9, 0.6); }
+  if (d.leaf) {
+    // hoja: cerosa por delante y translúcida a contraluz
+    m.side = THREE.DoubleSide; m.roughness = 0.38; m.clearcoat = 0.45; m.clearcoatRoughness = 0.3;
+    m.sheen = 0.3; m.sheenColor = new THREE.Color(0.75, 0.9, 0.6); m.specularIntensity = 0.7;
+    m.transmission = 0.22; m.thickness = 0.003; m.attenuationColor = col.clone().multiplyScalar(1.4); m.attenuationDistance = 0.004;
+    m.userData.leaf = true;
+  }
+  if (d.paper) { m.side = THREE.FrontSide; m.sheen = 0; m.envMapIntensity = 0.3; m.specularIntensity = 0.25; m.userData.bumpBase = 0.6; }
+  if (d.paintedMetal) { m.metalness = 0.65; m.roughness = 0.34; m.clearcoat = 0.4; m.clearcoatRoughness = 0.25; }
+  if (d.mirror) { m.userData.mirror = true; }
   if (d.coat) { m.clearcoat = d.coat; m.clearcoatRoughness = 0.2; }
   if (/terracota 45x45|rústico|rustico/i.test(d.name)) { m.clearcoat = 0.12; m.clearcoatRoughness = 0.35; }
   return m;
@@ -270,6 +281,50 @@ const bar = document.querySelector("#bar i"), loadTxt = document.getElementById(
 const manager = new THREE.LoadingManager();
 manager.onProgress = (u, a, b) => { bar.style.width = (Math.round(a / b * 100)) + "%"; };
 const colliders = [];
+let mirrorMesh = null, nicheMesh = null, mirrorObj = null;
+const leds = [];
+// --- baño: espejo con reflejo real y luces LED del nicho y del espejo
+function setupBathroom() {
+  const bath = M(53760, 3950, 4400);
+  if (mirrorMesh) {
+    mirrorMesh.updateMatrixWorld(true);
+    const g = mirrorMesh.geometry, p = g.attributes.position;
+    const a = new THREE.Vector3().fromBufferAttribute(p, 0).applyMatrix4(mirrorMesh.matrixWorld);
+    const b = new THREE.Vector3().fromBufferAttribute(p, 1).applyMatrix4(mirrorMesh.matrixWorld);
+    const c3 = new THREE.Vector3().fromBufferAttribute(p, 2).applyMatrix4(mirrorMesh.matrixWorld);
+    const nrm = b.clone().sub(a).cross(c3.clone().sub(a)).normalize(); nrm.y = 0; nrm.normalize();
+    const box = new THREE.Box3().setFromObject(mirrorMesh), ctr = box.getCenter(new THREE.Vector3());
+    if (ctr.clone().addScaledVector(nrm, 0.3).distanceTo(bath) > ctr.clone().addScaledVector(nrm, -0.3).distanceTo(bath)) nrm.negate();
+    const side = new THREE.Vector3(0, 1, 0).cross(nrm).normalize();
+    let w = 0, h = box.max.y - box.min.y; const v = new THREE.Vector3(); let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(mirrorMesh.matrixWorld); const d = v.dot(side); lo = Math.min(lo, d); hi = Math.max(hi, d); }
+    w = hi - lo;
+    const refl = new Reflector(new THREE.PlaneGeometry(w, h), { textureWidth: 1024, textureHeight: Math.round(1024 * h / w), color: 0xc9cbcd, clipBias: 0.003 });
+    refl.position.copy(ctr).addScaledVector(nrm, 0.004);
+    refl.lookAt(refl.position.clone().add(nrm));
+    scene.add(refl);
+    mirrorMesh.visible = false;
+    // halo LED detrás del espejo, iluminando el muro
+    const halo = new THREE.RectAreaLight(0xffd9a8, 5, w + 0.06, h + 0.06);
+    halo.position.copy(ctr).addScaledVector(nrm, -0.01);
+    halo.lookAt(halo.position.clone().addScaledVector(nrm, -1));
+    scene.add(halo); leds.push({ l: halo, base: 5 });
+    const front = new THREE.RectAreaLight(0xffe2bd, 1.5, w, 0.03);   // luz suave hacia el lavamanos
+    front.position.copy(ctr).addScaledVector(nrm, 0.03); front.position.y = box.min.y - 0.01;
+    front.lookAt(front.position.clone().add(new THREE.Vector3(0, -1, 0)).addScaledVector(nrm, 0.6));
+    scene.add(front); leds.push({ l: front, base: 1.5 });
+  }
+  if (nicheMesh) {
+    const box = new THREE.Box3().setFromObject(nicheMesh), ctr = box.getCenter(new THREE.Vector3());
+    const sz = box.getSize(new THREE.Vector3());
+    const strip = new THREE.RectAreaLight(0xffcf96, 9, Math.max(sz.x, sz.z, 0.25), 0.03);
+    strip.position.copy(ctr); strip.position.y -= 0.01;
+    strip.lookAt(strip.position.clone().add(new THREE.Vector3(0, -1, 0)));
+    scene.add(strip); leds.push({ l: strip, base: 9 });
+    const glow = new THREE.PointLight(0xffc68f, 0.35, 1.0, 2); glow.position.copy(ctr).add(new THREE.Vector3(0, -0.12, 0));
+    scene.add(glow); leds.push({ l: glow, base: 0.35 });
+  }
+}
 const swaying = [];
 let ready = false;
 
@@ -302,14 +357,21 @@ loader.load("habitacion.glb", (gltf) => {
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       const nm = mats.map(m => matFor(m.name) || m);
       o.material = Array.isArray(o.material) ? nm : nm[0];
-      o.castShadow = true; o.receiveShadow = true;
-      const transparent = (Array.isArray(o.material) ? o.material : [o.material]).every(m => m.transparent && m.opacity < 0.5);
+      const ml = Array.isArray(o.material) ? o.material : [o.material];
+      // el vidrio no debe tapar el sol (si no, la luz no entra ni atraviesa la celosía)
+      o.castShadow = !ml.some(m => m.transparent || m.transmission > 0.5);
+      o.receiveShadow = true;
+      if (ml.some(m => m.userData && m.userData.mirror)) mirrorMesh = o;
+      if (/Perfil LED nicho/i.test(o.name || "") || /Perfil_LED_nicho/i.test(o.parent?.name || "")) nicheMesh = nicheMesh || o;
+      if (/Espejo marco/i.test(o.name || "") || /Espejo_marco/i.test(o.parent?.name || "")) mirrorObj = mirrorObj || o;
+      const transparent = ml.every(m => m.transparent && m.opacity < 0.5);
       if (!transparent) { o.geometry.computeBoundsTree(); colliders.push(o); }
     }
   });
   scene.add(root);
   root.updateMatrixWorld(true);
   setupDoor();
+  setupBathroom();
   applyLighting();
   ready = true;
   loadTxt.textContent = "Listo";
@@ -321,7 +383,21 @@ loader.load("habitacion.glb", (gltf) => {
     if (q.get("noche") !== null) setDay(false);
     if (q.get("x")) { player.x = +q.get("x"); player.z = +q.get("z"); yaw = +(q.get("yaw") || yaw); }
     if (q.get("pitch")) pitch = +q.get("pitch");
-    if (q.has("open")) toggleDoor();
+    if (q.has("open")) { toggleDoor(); if (door.pivot) { door.angle = door.target; door.pivot.rotation.y = door.angle; door.pivot.updateMatrixWorld(true); } }
+    if (q.get("hora")) { L.hora = +q.get("hora"); applyLighting(); }
+    if (q.get("sol")) { L.sol = +q.get("sol"); applyLighting(); }
+    if (q.has("noshadow")) sun.castShadow = false;
+    if (q.get("amb")) { L.ambiente = +q.get("amb"); L.ventanas = +q.get("amb"); applyLighting(); }
+    if (q.has("probe")) {   // ¿qué tapa el sol? rayos desde varios puntos del piso hacia el sol
+      const rc = new THREE.Raycaster(); const out = [];
+      for (const [mx, my] of [[54200, 3900], [54250, 4000], [54150, 4050], [54300, 3850], [54100, 3800]]) {
+        const p = M(mx, my, 4402); rc.set(p, sunDir.clone()); rc.far = 30;
+        const all = scene.children.filter(o => o !== sky);
+        const h = rc.intersectObjects(all, true).find(x => x.object.castShadow);
+        out.push(h ? (h.object.name || h.object.parent?.name || "?").slice(0, 38) + "@" + h.distance.toFixed(1) : "LIBRE");
+      }
+      lastBlock = out.join(" | ");
+    }
     if (q.get("walk")) { keys.KeyW = true; setTimeout(() => keys.KeyW = false, +q.get("walk") * 1000); }
     if (q.get("sim")) { keys.KeyW = true; window.simulate(+q.get("sim")); keys.KeyW = false; vel.set(0, 0, 0); }
     if (q.get("simback")) { yaw += Math.PI; keys.KeyW = true; window.simulate(+q.get("simback")); keys.KeyW = false; vel.set(0, 0, 0); }
@@ -342,18 +418,40 @@ let bobT = 0, locked = false, vy = 0, eyeNow = EYE;
 const door = { obj: null, pivot: null, open: false, angle: 0, target: 0, openAngle: 0 };
 function setupDoor() {
   if (!door.obj) return;
-  const hinge = M(53893, 4060, 4400);
+  // extremos reales de la hoja (proyectando sus vértices sobre la dirección del muro)
+  const u = new THREE.Vector3(0.47, 0, -0.88).normalize();
+  let mn = Infinity, mx = -Infinity; const v = new THREE.Vector3(), c = new THREE.Vector3(); let n = 0;
+  door.obj.traverse(o => { if (o.isMesh) { const p = o.geometry.attributes.position; o.updateMatrixWorld(true);
+    for (let i = 0; i < p.count; i += 3) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); const d = v.dot(u); mn = Math.min(mn, d); mx = Math.max(mx, d); c.add(v); n++; } } });
+  c.divideScalar(n); c.y = 0;
+  const cd = c.dot(u);
+  const endA = c.clone().addScaledVector(u, mn - cd), endB = c.clone().addScaledVector(u, mx - cd);
+  const len = endA.distanceTo(endB);
+  // probar las 4 combinaciones (bisagra en cada extremo, giro en cada sentido) sin chocar con muros
+  const doorMeshes = new Set(); door.obj.traverse(o => { if (o.isMesh) doorMeshes.add(o); });
+  const others = colliders.filter(o => !doorMeshes.has(o));
+  const rc = new THREE.Raycaster(); rc.firstHitOnly = true;
+  const bath = M(53760, 3950, 4400), Y = new THREE.Vector3(0, 1, 0);
+  let best = null;
+  for (const [hinge, free] of [[endA, endB], [endB, endA]]) for (const s of [1, -1]) {
+    let clear = 0;
+    for (let a = 5; a <= 95; a += 5) {
+      const dir = free.clone().sub(hinge).applyAxisAngle(Y, s * a * Math.PI / 180).normalize();
+      let ok = true;
+      for (const h of [0.25, 1.0, 1.8]) { rc.set(new THREE.Vector3(hinge.x, h, hinge.z), dir); rc.far = len * 0.97 + 0.04; if (rc.intersectObjects(others, false).length) { ok = false; break; } }
+      if (!ok) break; clear = a;
+    }
+    const tip = free.clone().sub(hinge).applyAxisAngle(Y, s * Math.min(clear, 80) * Math.PI / 180).add(hinge);
+    const score = Math.min(clear, 85) * 10 - tip.distanceTo(bath) * 20;
+    if (clear >= 45 && (!best || score > best.score)) best = { hinge, s, clear, score };
+  }
+  if (!best) best = { hinge: M(53893, 4060, 4400), s: 1, clear: 70 };
   door.pivot = new THREE.Object3D();
-  door.pivot.position.copy(hinge);
-  scene.add(door.pivot);
-  door.pivot.updateMatrixWorld(true);
+  door.pivot.position.copy(best.hinge);
+  scene.add(door.pivot); door.pivot.updateMatrixWorld(true);
   door.pivot.attach(door.obj);
-  // elegir el sentido de giro que lleva la hoja hacia el interior del baño
-  const bath = M(53760, 3950, 4400);
-  const c = new THREE.Box3().setFromObject(door.obj).getCenter(new THREE.Vector3()).sub(hinge);
-  const test = a => c.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), a).add(hinge).distanceTo(bath);
-  // abre ~78°: la hoja queda separada del muro del baño, sin atravesarlo
-  door.openAngle = test(Math.PI / 2) < test(-Math.PI / 2) ? Math.PI / 2 * 0.86 : -Math.PI / 2 * 0.86;
+  // se abre hasta 5° antes de tocar cualquier muro (máx. 85°)
+  door.openAngle = best.s * Math.min(85, best.clear - 5) * Math.PI / 180;
 }
 function toggleDoor() { if (!door.pivot) return; door.open = !door.open; door.target = door.open ? door.openAngle : 0; }
 
@@ -390,12 +488,12 @@ renderer.domElement.addEventListener("pointerup", e => {
 
 // ---------- panel de luz ----------
 const DEFAULTS = {
-  hora: 8.5, orientacion: 103, sol: 3.0, cielo: 1.0, ambiente: 0.9, ventanas: 1.0,
+  hora: 15.6, orientacion: 103, led: 1.0, sol: 3.0, cielo: 1.0, ambiente: 0.9, ventanas: 1.0,
   exposicion: 1.15, temperatura: 5600, lamparas: 1.0, lamparasNoche: 3, oclusion: 0.85,
   sombraSuave: 6, brillo: 0.18, relieve: 1.6, saturacion: 1.0, contraste: 1.0, grano: 0.035, vineta: 0.22
 };
 let L = { ...DEFAULTS };
-try { Object.assign(L, JSON.parse(localStorage.getItem("namay-luz") || "{}")); } catch (e) {}
+try { Object.assign(L, JSON.parse(localStorage.getItem("namay-luz-v2") || "{}")); } catch (e) {}
 let isDay = true;
 function kelvinColor(k) {   // aproximación de temperatura de color
   const t = k / 100; let r, g, b;
@@ -426,6 +524,7 @@ function applyLighting() {
     l.color.copy(isDay ? kelvinColor(L.temperatura + 1500 - low * 1500) : new THREE.Color(0x4a5f8c));
   });
   warm.forEach(w => w.l.intensity = w.base * (isDay ? L.lamparas : L.lamparasNoche));
+  leds.forEach(w => w.l.intensity = w.base * L.led);
   bulbs.forEach(b => b.visible = !isDay || L.lamparas > 1.5);
   sky.visible = isDay;
   scene.background = isDay ? null : new THREE.Color(0x070b16);
@@ -439,7 +538,7 @@ function applyLighting() {
   grain.uniforms.saturation.value = L.saturacion; grain.uniforms.contrast.value = L.contraste;
   bumped.forEach(m => m.bumpScale = L.relieve * (m.userData.bumpBase || 1));
   dust.material.opacity = isDay ? 0.35 * daylight : 0.15;
-  try { localStorage.setItem("namay-luz", JSON.stringify(L)); } catch (e) {}
+  try { localStorage.setItem("namay-luz-v2", JSON.stringify(L)); } catch (e) {}
 }
 function setDay(day) {
   isDay = day; applyLighting();
@@ -460,6 +559,7 @@ const fInt = gui.addFolder("Interior");
 fInt.add(L, "ambiente", 0, 3, 0.05).name("Luz rebotada").onChange(applyLighting);
 fInt.add(L, "lamparas", 0, 10, 0.1).name("Lámparas (día)").onChange(applyLighting);
 fInt.add(L, "lamparasNoche", 0, 20, 0.1).name("Lámparas (noche)").onChange(applyLighting);
+fInt.add(L, "led", 0, 4, 0.05).name("LED nicho y espejo").onChange(applyLighting);
 fInt.add(L, "oclusion", 0, 2, 0.05).name("Sombras de contacto").onChange(applyLighting);
 fInt.add(L, "sombraSuave", 1, 20, 0.5).name("Suavidad de sombras").onChange(applyLighting);
 fInt.add(L, "relieve", 0, 5, 0.05).name("Relieve de texturas").onChange(applyLighting);
@@ -612,6 +712,9 @@ function tryMove(dx, dz) {
 
 // --- bucle
 const clock = new THREE.Clock();
+const TOPVIEW = new URLSearchParams(location.search).has("top");
+const roofHide = [];   // en vista cenital de prueba se ocultan techo y cielo raso (solo visualmente; siguen dando sombra)
+if (TOPVIEW) setTimeout(() => scene.traverse(o => { if (o.isMesh) { const b = new THREE.Box3().setFromObject(o); if (b.min.y > 2.55) { o.material = Array.isArray(o.material) ? o.material.map(m => { const c = m.clone(); c.colorWrite = false; c.depthWrite = false; return c; }) : Object.assign(o.material.clone(), { colorWrite: false, depthWrite: false }); } } }), 1);
 const DEBUG = new URLSearchParams(location.search).has("debug") ? Object.assign(document.createElement("div"), { className: "ui glass", style: "left:14px;top:90px;padding:8px 12px;font-size:.8rem" }) : null;
 if (DEBUG) document.body.appendChild(DEBUG);
 function onResize() {
@@ -668,7 +771,7 @@ function render(dt, t, run) {
   const near = lookingAtDoor();
   hintEl.textContent = door.open ? "Clic o E · cerrar puerta" : "Clic o E · abrir puerta del baño";
   hintEl.style.opacity = near ? 1 : 0;
-  if (DEBUG) DEBUG.textContent = `pies ${player.y.toFixed(2)} m · ojos ${eyeNow.toFixed(2)} m · dia=${isDay} sol=${sun.intensity.toFixed(2)} · ${lastBlock}`;
+  if (DEBUG) DEBUG.textContent = `pies ${player.y.toFixed(2)} m · ojos ${eyeNow.toFixed(2)} m · dia=${isDay} sol=${sun.intensity.toFixed(2)} dir=${sunDir.x.toFixed(2)},${sunDir.y.toFixed(2)},${sunDir.z.toFixed(2)} puerta=${(door.openAngle*57.3).toFixed(0)}° · ${lastBlock}`;
   // balanceo de la cabeza al caminar
   const v = Math.hypot(vel.x, vel.z);
   bobT += v * dt * (run ? 2.2 : 2.0);
@@ -689,6 +792,7 @@ function render(dt, t, run) {
   }
   p.needsUpdate = true;
   grain.uniforms.time.value = t % 100;
+  if (TOPVIEW) { camera.position.set(0.3, 7.5, -0.4); camera.rotation.set(-Math.PI / 2, 0, 0, "YXZ"); roofHide.forEach(o => o.visible = false); }
   if (useComposer) composer.render(); else renderer.render(scene, camera);
 }
 tick();
