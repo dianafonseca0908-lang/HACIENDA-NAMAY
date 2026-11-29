@@ -19,6 +19,7 @@
         "ru":  0.645161,
         "rv":  0.645161,
         "rot":  0.0,
+        "relief":  "tex/Estuco_beige_relieve_2K.jpg",
         "gloss":  15,
         "nor":  "tex/plastered_wall_04_nor.jpg",
         "nu":  0.304878,
@@ -249,6 +250,7 @@
         "ru":  0.229391,
         "rv":  0.229391,
         "rot":  28.4,
+        "relief":  "tex/Piso_rustico_relieve_2K.jpg",
         "gloss":  22,
         "nor":  "tex/floor_tiles_06_nor.jpg",
         "nu":  0.229391,
@@ -404,6 +406,7 @@
         "ru":  0.645161,
         "rv":  0.645161,
         "rot":  0.0,
+        "relief":  "tex/Nogal_vertical_4K_Relieve.jpg",
         "gloss":  45,
         "nor":  "tex/natural_walnut_veneer_nor.jpg",
         "nu":  0.304878,
@@ -994,6 +997,7 @@
         "ru":  0.552993,
         "rv":  0.552993,
         "rot":  0.0,
+        "relief":  "tex/Roble_miel_vertical_relieve_2K.jpg",
         "gloss":  45,
         "nor":  "tex/oak_veneer_01_nor.jpg",
         "nu":  0.304878,
@@ -1153,7 +1157,15 @@
                           1.0,
                           1.0
                       ],
-        "gloss":  50
+        "gloss":  50,
+        "map":  "tex/Lino_tapizado_1K.jpg",
+        "ru":  3,
+        "rv":  3,
+        "rot":  0,
+        "bump":  "tex/Lino_tapizado_relieve_1K.jpg",
+        "bu":  3,
+        "bv":  3,
+        "fabric":  true
     },
     {
         "name":  "Tela rayas amarillo blanco__048",
@@ -1180,12 +1192,12 @@
     {
         "name":  "arch49_aluminium__049",
         "color":  [
-                      0.313726,
-                      0.313726,
-                      0.313726
+                      0.32,
+                      0.33,
+                      0.35
                   ],
-        "rough":  0.3,
-        "metal":  1,
+        "rough":  0.25,
+        "metal":  0,
         "trans":  0.0,
         "emis":  0.0,
         "emisColor":  [
@@ -1193,17 +1205,18 @@
                           1.0,
                           1.0
                       ],
-        "gloss":  50
+        "gloss":  50,
+        "suitcase":  true
     },
     {
         "name":  "Madera haya - Gancho__050",
         "color":  [
-                      0.615261,
-                      0.527438,
-                      0.371119
+                      0.86,
+                      0.8,
+                      0.68
                   ],
-        "rough":  0.7025,
-        "metal":  0.0,
+        "rough":  0.25,
+        "metal":  0,
         "trans":  0.0,
         "emis":  0.0,
         "emisColor":  [
@@ -1211,7 +1224,8 @@
                           1.0,
                           1.0
                       ],
-        "gloss":  35
+        "gloss":  35,
+        "suitcase":  true
     },
     {
         "name":  "Azulejo terracota vertical 7,5x30 (cerámica mate)__051",
@@ -1355,6 +1369,7 @@
         "ru":  0.595532,
         "rv":  0.595532,
         "rot":  0.0,
+        "relief":  "tex/Nogal_vertical_4K_Relieve.jpg",
         "gloss":  45,
         "nor":  "tex/natural_walnut_veneer_nor.jpg",
         "nu":  0.304878,
@@ -2043,6 +2058,7 @@
         "ru":  0.645161,
         "rv":  0.645161,
         "rot":  0.0,
+        "relief":  "tex/Nogal_vertical_4K_Relieve.jpg",
         "gloss":  45,
         "nor":  "tex/natural_walnut_veneer_nor.jpg",
         "nu":  0.304878,
@@ -3350,6 +3366,7 @@
         "ru":  0.229391,
         "rv":  0.229391,
         "rot":  28.4,
+        "relief":  "tex/Piso_rustico_relieve_2K.jpg",
         "gloss":  22,
         "nor":  "tex/floor_tiles_06_nor.jpg",
         "nu":  0.229391,
