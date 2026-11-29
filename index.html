@@ -116,8 +116,15 @@ const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.05, 2
 RectAreaLightUniformsLib.init();
 
 const pmrem = new THREE.PMREMGenerator(renderer);
-const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environment = envTex;
+const envRoom = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+let envArnold = null;
+scene.environment = envRoom;
+// luz indirecta tomada del render de Arnold (panorámica 360 de la propia habitación)
+new THREE.TextureLoader().load("pano/dia/centro_360.jpg", t => {
+  t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
+  envArnold = pmrem.fromEquirectangular(t).texture; t.dispose();
+  if (isDay) scene.environment = envArnold;
+});
 
 // --- luces
 const hemi = new THREE.HemisphereLight(0xe6eef5, 0x8b6d55, 1.0);
@@ -201,7 +208,7 @@ function buildMaterial(d) {
     envMapIntensity: 0.55
   });
   if (d.map) m.map = texT(d.map, true, d.ru, d.rv, d.rot);
-  if (d.nor) { m.normalMap = texT(d.nor, false, d.nu, d.nv, d.rot); m.normalScale.set(0.7, 0.7); }
+  if (d.nor) { m.normalMap = texT(d.nor, false, d.nu, d.nv, d.rot); const ns = (d.nstr ?? 0.8) * 1.15; m.normalScale.set(ns, ns); }
   if (d.rmap) { m.roughnessMap = texT(d.rmap, false, d.nu || d.ru || 1, d.nv || d.rv || 1, d.rot); }
   if (d.emis > 0.5) { m.emissive = new THREE.Color().setRGB(...d.emisColor, THREE.SRGBColorSpace); m.emissiveIntensity = 2.5; }
   if (/Lino|Sabana|Manta|Tela|lino|Cojin|Almohada|duvet/i.test(d.name)) { m.sheen = 0.5; m.sheenRoughness = 0.6; m.sheenColor = col.clone().lerp(new THREE.Color(1,1,1), 0.5); m.roughness = Math.max(m.roughness, 0.75); }
@@ -228,11 +235,20 @@ function matFor(name) {
   return matCache.get(idx);
 }
 
-new GLTFLoader(manager).load("habitacion.glb", (gltf) => {
+const loader = new GLTFLoader(manager);
+// techo de bambú (cañas reales) en archivo aparte
+loader.load("techo_bambu.glb", (g) => {
+  const r = g.scene;
+  r.position.set(-ORIGIN.x / 100, -ORIGIN.z / 100, ORIGIN.y / 100);
+  r.traverse(o => { if (o.isMesh) { const mm = Array.isArray(o.material) ? o.material.map(m => matFor(m.name) || m) : (matFor(o.material.name) || o.material); o.material = mm; o.castShadow = true; o.receiveShadow = true; } });
+  scene.add(r);
+});
+loader.load("habitacion.glb", (gltf) => {
   const root = gltf.scene;
   root.position.set(-ORIGIN.x / 100, -ORIGIN.z / 100, ORIGIN.y / 100);
   root.updateMatrixWorld(true);
   root.traverse(o => {
+    if (/Puerta_ba|Puerta ba/i.test(o.name || "") && !door.obj) door.obj = o;
     if (o.isMesh) {
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       const nm = mats.map(m => matFor(m.name) || m);
@@ -243,6 +259,8 @@ new GLTFLoader(manager).load("habitacion.glb", (gltf) => {
     }
   });
   scene.add(root);
+  root.updateMatrixWorld(true);
+  setupDoor();
   ready = true;
   loadTxt.textContent = "Listo";
   goBtn.textContent = "Entrar a la habitación";
@@ -252,6 +270,10 @@ new GLTFLoader(manager).load("habitacion.glb", (gltf) => {
     start.classList.add("hide");
     if (q.get("noche") !== null) setDay(false);
     if (q.get("x")) { player.x = +q.get("x"); player.z = +q.get("z"); yaw = +(q.get("yaw") || yaw); }
+    if (q.get("pitch")) pitch = +q.get("pitch");
+    if (q.has("open")) toggleDoor();
+    if (q.get("walk")) { keys.KeyW = true; setTimeout(() => keys.KeyW = false, +q.get("walk") * 1000); }
+    if (q.get("sim")) { keys.KeyW = true; window.simulate(+q.get("sim")); keys.KeyW = false; vel.set(0, 0, 0); }
   }
 },(e) => { if (e.total) bar.style.width = Math.round(e.loaded / e.total * 100) + "%"; loadTxt.textContent = "Cargando modelo " + (e.total ? Math.round(e.loaded / e.total * 100) + "%" : ""); },
    (err) => { loadTxt.textContent = "Error al cargar el modelo"; console.error(err); });
@@ -263,13 +285,62 @@ let yaw = Math.atan2(-( -0.6), -(0.15)), pitch = -0.05; // mirando hacia el cama
 { const t = M(54000, 3700, 4400); yaw = Math.atan2(-(t.x - player.x), -(t.z - player.z)); }
 const vel = new THREE.Vector3();
 const keys = {};
-let bobT = 0, locked = false;
+let bobT = 0, locked = false, vy = 0, eyeNow = EYE;
 
+// --- puerta del baño: bisagra en el extremo norte, abre hacia el baño
+const door = { obj: null, pivot: null, open: false, angle: 0, target: 0, openAngle: 0 };
+function setupDoor() {
+  if (!door.obj) return;
+  const hinge = M(53893, 4060, 4400);
+  door.pivot = new THREE.Object3D();
+  door.pivot.position.copy(hinge);
+  scene.add(door.pivot);
+  door.pivot.updateMatrixWorld(true);
+  door.pivot.attach(door.obj);
+  // elegir el sentido de giro que lleva la hoja hacia el interior del baño
+  const bath = M(53760, 3950, 4400);
+  const c = new THREE.Box3().setFromObject(door.obj).getCenter(new THREE.Vector3()).sub(hinge);
+  const test = a => c.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), a).add(hinge).distanceTo(bath);
+  door.openAngle = test(Math.PI / 2) < test(-Math.PI / 2) ? Math.PI / 2 * 0.95 : -Math.PI / 2 * 0.95;
+}
+function toggleDoor() { if (!door.pivot) return; door.open = !door.open; door.target = door.open ? door.openAngle : 0; }
+
+// mirar algo interactivo (puerta) y tocarlo / clic / tecla E
+const pickRay = new THREE.Raycaster();
+const hintEl = document.createElement("div");
+hintEl.className = "ui glass"; hintEl.style.cssText = "left:50%;top:58%;transform:translateX(-50%);padding:8px 14px;font-size:.78rem;letter-spacing:.06em;opacity:0;transition:opacity .25s;pointer-events:none";
+document.body.appendChild(hintEl);
+function lookingAtDoor(nx = 0, ny = 0) {
+  if (!door.obj) return false;
+  pickRay.setFromCamera(new THREE.Vector2(nx, ny), camera); pickRay.far = 2.6;
+  const hits = pickRay.intersectObjects(colliders, false);
+  if (!hits.length) return false;
+  let o = hits[0].object;
+  while (o) { if (o === door.obj) return true; o = o.parent; }
+  return false;
+}
+function tryInteract(nx = 0, ny = 0) { if (lookingAtDoor(nx, ny)) { toggleDoor(); return true; } return false; }
+addEventListener("keydown", e => { if (e.code === "KeyE" || e.code === "Enter") tryInteract(); });
+let downAt = null;
+renderer.domElement.addEventListener("pointerdown", e => { downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!downAt) return;
+  const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
+  if (moved < 8 && performance.now() - downAt.t < 400) {
+    if (locked) tryInteract(0, 0);
+    else tryInteract((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  }
+  downAt = null;
+});
+
+let isDay = true;
 function setDay(day) {
+  isDay = day;
   sun.intensity = day ? 3.2 : 0;
-  hemi.intensity = day ? 1.0 : 0.04;
+  hemi.intensity = day ? 0.45 : 0.04;
   hemi.color.set(day ? 0xe6eef5 : 0x2a3550);
-  scene.environmentIntensity = day ? 1 : 0.12;
+  scene.environment = day && envArnold ? envArnold : envRoom;
+  scene.environmentIntensity = day ? 0.9 : 0.12;
   [winBig, winDoor, winSmall].forEach((l, i) => { l.intensity = day ? [9, 8, 3][i] : [0.6, 0.5, 0.2][i]; l.color.set(day ? 0xdfeaf5 : 0x5b6f9a); });
   warm.forEach(w => w.l.intensity = w.base * (day ? 1 : 6));
   scene.background = new THREE.Color(day ? 0xd7e4ee : 0x0b1222);
@@ -347,13 +418,43 @@ addEventListener("touchend", e => {
 
 // colisiones con muros y muebles (rayos a la altura de rodilla y pecho)
 const ray = new THREE.Raycaster(); ray.firstHitOnly = true;
+let lastBlock = "";
+const STEP = 0.42;         // altura máxima de escalón que se puede subir
+const DOWN = new THREE.Vector3(0, -1, 0), UP = new THREE.Vector3(0, 1, 0);
 function blocked(from, dir, dist) {
   if (!colliders.length) return false;
-  for (const h of [0.35, 1.0, 1.5]) {
-    ray.set(new THREE.Vector3(from.x, h, from.z), dir); ray.far = dist + RADIUS;
-    if (ray.intersectObjects(colliders, false).length) return true;
+  // rayos por encima de la altura de escalón: los peldaños no bloquean, los muros sí
+  // rodilla: solo justo delante (así se pisa el siguiente peldaño); tronco y cabeza: con el radio del cuerpo
+  const rays = [[STEP + 0.05, dist + 0.06], [Math.max(0.9, STEP + 0.4), dist + RADIUS], [Math.max(0.95, eyeNow - 0.1), dist + RADIUS]];
+  for (let i = 0; i < rays.length; i++) {
+    const [h, far] = rays[i];
+    ray.set(new THREE.Vector3(from.x, from.y + h, from.z), dir); ray.far = far;
+    const hit = ray.intersectObjects(colliders, false)[0];
+    if (!hit) continue;
+    // ¿es un peldaño? si justo detrás del choque hay suelo pisable, se puede subir
+    if (i < 2) {
+      const px = hit.point.x + dir.x * 0.08, pz = hit.point.z + dir.z * 0.08;
+      const g = groundAt(px, pz, from.y);
+      if (g - from.y <= STEP && g - from.y > -0.01 && headroomAt(px, pz, g) > 0.6) continue;
+    }
+    lastBlock = `rayo ${i} h=${h.toFixed(2)} d=${hit.distance.toFixed(2)} ${hit.object.name.slice(0, 40)}`;
+    return true;
   }
+  // no meterse en huecos donde no cabe la cabeza (camarote superior)
+  const hr = headroomAt(from.x + dir.x * (dist + 0.1), from.z + dir.z * (dist + 0.1), from.y);
+  if (hr < 0.6) { lastBlock = "techo " + hr.toFixed(2); return true; }
   return false;
+}
+function groundAt(x, z, feetY) {
+  ray.set(new THREE.Vector3(x, feetY + STEP + 0.02, z), DOWN); ray.far = STEP + 4;
+  const h = ray.intersectObjects(colliders, false);
+  return h.length ? h[0].point.y : -Infinity;
+}
+function headroomAt(x, z, feetY) {
+  const g = Math.max(feetY, groundAt(x, z, feetY));
+  ray.set(new THREE.Vector3(x, g + 0.05, z), UP); ray.far = 3;
+  const h = ray.intersectObjects(colliders, false);
+  return h.length ? h[0].point.y - g : 3;
 }
 function tryMove(dx, dz) {
   const step = Math.hypot(dx, dz); if (step < 1e-6) return;
@@ -366,6 +467,8 @@ function tryMove(dx, dz) {
 
 // --- bucle
 const clock = new THREE.Clock();
+const DEBUG = new URLSearchParams(location.search).has("debug") ? Object.assign(document.createElement("div"), { className: "ui glass", style: "left:14px;top:90px;padding:8px 12px;font-size:.8rem" }) : null;
+if (DEBUG) document.body.appendChild(DEBUG);
 function onResize() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
@@ -374,6 +477,13 @@ addEventListener("resize", onResize);
 
 function tick() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  const run = physics(dt);
+  render(dt, t, run);
+  requestAnimationFrame(tick);
+}
+// simulación determinista para pruebas (?sim=segundos)
+window.simulate = (secs) => { const n = Math.round(secs * 60); for (let i = 0; i < n; i++) physics(1 / 60); };
+function physics(dt) {
   // giro con flechas
   const turn = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0);
   yaw += turn * 1.6 * dt;
@@ -390,6 +500,30 @@ function tick() {
   // inercia: aceleración y frenado suaves
   vel.lerp(want, 1 - Math.exp(-dt * (want.lengthSq() > 0 ? 7 : 9)));
   tryMove(vel.x * dt, vel.z * dt);
+  // suelo, escalones y gravedad
+  if (colliders.length) {
+    const g = groundAt(player.x, player.z, player.y);
+    if (g > player.y - 0.001) { player.y += (g - player.y) * Math.min(1, dt * 14); vy = 0; }   // subir peldaño suavemente
+    else { vy -= 9.8 * dt; player.y = Math.max(g, player.y + vy * dt); if (player.y === g) vy = 0; }
+    // agacharse donde el techo es bajo
+    const head = headroomAt(player.x, player.z, player.y);
+    const eyeTarget = Math.max(0.45, Math.min(EYE, head - 0.12));
+    eyeNow += (eyeTarget - eyeNow) * Math.min(1, dt * 8);
+  }
+  // puerta animada
+  if (door.pivot && Math.abs(door.target - door.angle) > 1e-3) {
+    door.angle += (door.target - door.angle) * Math.min(1, dt * 3.2);
+    door.pivot.rotation.y = door.angle;
+    door.pivot.updateMatrixWorld(true);
+  }
+  return run;
+}
+function render(dt, t, run) {
+  // aviso al mirar la puerta
+  const near = lookingAtDoor();
+  hintEl.textContent = door.open ? "Clic o E · cerrar puerta" : "Clic o E · abrir puerta del baño";
+  hintEl.style.opacity = near ? 1 : 0;
+  if (DEBUG) DEBUG.textContent = `pies ${player.y.toFixed(2)} m · ojos ${eyeNow.toFixed(2)} m · ${lastBlock}`;
   // balanceo de la cabeza al caminar
   const v = Math.hypot(vel.x, vel.z);
   bobT += v * dt * (run ? 2.2 : 2.0);
@@ -397,7 +531,7 @@ function tick() {
   const bobY = Math.sin(bobT * Math.PI * 2) * 0.028 * bobAmt + Math.sin(t * 0.9) * 0.004;
   const bobX = Math.cos(bobT * Math.PI) * 0.018 * bobAmt;
   const roll = Math.cos(bobT * Math.PI) * 0.006 * bobAmt + Math.sin(t * 0.7) * 0.0015;
-  camera.position.set(player.x + Math.cos(yaw) * bobX, EYE + bobY, player.z - Math.sin(yaw) * bobX);
+  camera.position.set(player.x + Math.cos(yaw) * bobX, player.y + eyeNow + bobY, player.z - Math.sin(yaw) * bobX);
   camera.rotation.set(0, 0, 0, "YXZ");
   camera.rotation.order = "YXZ";
   camera.rotation.y = yaw; camera.rotation.x = pitch + Math.sin(t * 0.6) * 0.003; camera.rotation.z = roll;
@@ -411,7 +545,6 @@ function tick() {
   p.needsUpdate = true;
   sun.intensity = sun.intensity > 0 ? 3.2 + Math.sin(t * 0.25) * 0.15 : 0;  // nubes pasando
   if (useComposer) composer.render(); else renderer.render(scene, camera);
-  requestAnimationFrame(tick);
 }
 tick();
 </script>

@@ -209,9 +209,9 @@
     {
         "name":  "Piso rústico terracota 45x45__011",
         "color":  [
-                      0.86,
-                      0.8,
-                      0.76
+                      1.0,
+                      1.0,
+                      1.0
                   ],
         "rough":  0.813,
         "metal":  0.0,
@@ -848,11 +848,11 @@
     {
         "name":  "Fondo techo bambu oscuro__041",
         "color":  [
-                      0.92,
-                      0.86,
-                      0.74
+                      0.18045,
+                      0.15224,
+                      0.109219
                   ],
-        "rough":  0.7,
+        "rough":  0.6175,
         "metal":  0.0,
         "trans":  0.0,
         "emis":  0.0,
@@ -864,11 +864,7 @@
         "nor":  "tex/bamboo_veneer_nor.jpg",
         "nu":  0.304878,
         "nv":  0.304878,
-        "rmap":  "tex/bamboo_veneer_rough.jpg",
-        "map":  "tex/Bambu_A_color.jpg",
-        "ru":  0.8,
-        "rv":  3,
-        "rot":  0
+        "rmap":  "tex/bamboo_veneer_rough.jpg"
     },
     {
         "name":  "Rattan tejido__042",
