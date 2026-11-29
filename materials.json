@@ -1,0 +1,3076 @@
+[
+    {
+        "name":  "Estuco beige - Arco__001",
+        "color":  [
+                      1.0,
+                      0.933333,
+                      0.815686
+                  ],
+        "rough":  0.8725,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Estuco_beige_2K.jpg",
+        "ru":  0.645161,
+        "rv":  0.645161,
+        "rot":  0.0,
+        "nor":  "tex/plastered_wall_04_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/plastered_wall_04_rough.jpg"
+    },
+    {
+        "name":  "Generic__002",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.18,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/grass_high_quality_color.jpg",
+        "ru":  15.24,
+        "rv":  15.24,
+        "rot":  0.0
+    },
+    {
+        "name":  "Generic__003",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.18,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/grass_high_quality_color.jpg",
+        "ru":  15.24,
+        "rv":  15.24,
+        "rot":  0.0
+    },
+    {
+        "name":  "Pintura terracota__004",
+        "color":  [
+                      0.555819,
+                      0.462007,
+                      0.348957
+                  ],
+        "rough":  0.9,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Muro - Pañete pintado blanco hueso__005",
+        "color":  [
+                      1.0,
+                      0.94902,
+                      0.854902
+                  ],
+        "rough":  0.8725,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Finishes_Gypsum_Board_Painted_White.jpg",
+        "ru":  1.6129,
+        "rv":  1.6129,
+        "rot":  0.0,
+        "nor":  "tex/plastered_wall_04_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/plastered_wall_04_rough.jpg"
+    },
+    {
+        "name":  "Estuco terracota veneciano - Muro cabecero__006",
+        "color":  [
+                      0.768627,
+                      0.439216,
+                      0.321569
+                  ],
+        "rough":  0.813,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/plastered_wall_04_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/plastered_wall_04_rough.jpg"
+    },
+    {
+        "name":  "Vidrio__007",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.0,
+        "metal":  0.0,
+        "trans":  1.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "glass":  true
+    },
+    {
+        "name":  "Generic__008",
+        "color":  [
+                      0.0862745,
+                      0.0862745,
+                      0.0862745
+                  ],
+        "rough":  0.4,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Hormigón, Moldeado in situ, gris__009",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.898,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Concrete_Cast-In-Place_Flat_Grey_1.jpg",
+        "ru":  1.40762,
+        "rv":  1.93548,
+        "rot":  0.0
+    },
+    {
+        "name":  "Baldosa baño estrella 20x20 (cerámica esmaltada)__010",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.3625,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/baldosa_bano_estrella.jpg",
+        "ru":  0.645161,
+        "rv":  0.645161,
+        "rot":  0.0
+    },
+    {
+        "name":  "Piso rústico terracota 45x45__011",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.813,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Piso_rustico_2K.jpg",
+        "ru":  0.229391,
+        "rv":  0.229391,
+        "rot":  28.4,
+        "nor":  "tex/floor_tiles_06_nor.jpg",
+        "nu":  0.229391,
+        "nv":  0.229391,
+        "rmap":  "tex/floor_tiles_06_rough.jpg"
+    },
+    {
+        "name":  "Generic__012",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.18,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/grass_high_quality_color.jpg",
+        "ru":  15.24,
+        "rv":  15.24,
+        "rot":  0.0
+    },
+    {
+        "name":  "Generic__013",
+        "color":  [
+                      0.0862745,
+                      0.0862745,
+                      0.0862745
+                  ],
+        "rough":  0.4,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Generic__014",
+        "color":  [
+                      0.0862745,
+                      0.0862745,
+                      0.0862745
+                  ],
+        "rough":  0.4,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Vidrio corredera__015",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.0,
+        "metal":  0.0,
+        "trans":  1.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "glass":  true
+    },
+    {
+        "name":  "Pintura blanca cielo raso__016",
+        "color":  [
+                      0.939289,
+                      0.939798,
+                      0.926953
+                  ],
+        "rough":  0.8725,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/plastered_wall_04_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/plastered_wall_04_rough.jpg"
+    },
+    {
+        "name":  "Generic__017",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.18,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/grass_high_quality_color.jpg",
+        "ru":  15.24,
+        "rv":  15.24,
+        "rot":  0.0
+    },
+    {
+        "name":  "Nogal 4K - Armario__018",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.6175,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Nogal_vertical_4K_Color.jpg",
+        "ru":  0.645161,
+        "rv":  0.645161,
+        "rot":  0.0,
+        "nor":  "tex/natural_walnut_veneer_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/natural_walnut_veneer_rough.jpg"
+    },
+    {
+        "name":  "Metal negro mate__019",
+        "color":  [
+                      0.0705882,
+                      0.0705882,
+                      0.0705882
+                  ],
+        "rough":  0.45,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/metal_plate_02_nor.jpg",
+        "nu":  0.01,
+        "nv":  0.01,
+        "rmap":  "tex/metal_plate_02_rough.jpg"
+    },
+    {
+        "name":  "Ratan tejido - Camarote__020",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.8725,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Ratan_camarote_color.jpg",
+        "ru":  2.58064,
+        "rv":  2.58064,
+        "rot":  0.0,
+        "nor":  "tex/rough_linen_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/rough_linen_rough.jpg"
+    },
+    {
+        "name":  "Roble natural - Camarote__021",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.6175,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Roble_natural_2K.jpg",
+        "ru":  0.645161,
+        "rv":  0.645161,
+        "rot":  0.0,
+        "nor":  "tex/oak_veneer_01_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/oak_veneer_01_rough.jpg"
+    },
+    {
+        "name":  "Sabana algodon__022",
+        "color":  [
+                      0.944726,
+                      0.944993,
+                      0.938276
+                  ],
+        "rough":  0.575,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/rough_linen_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/rough_linen_rough.jpg"
+    },
+    {
+        "name":  "Lino blanco duvet__023",
+        "color":  [
+                      0.839216,
+                      0.588235,
+                      0.478431
+                  ],
+        "rough":  0.575,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/rough_linen_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/rough_linen_rough.jpg"
+    },
+    {
+        "name":  "Manta lino terracota__024",
+        "color":  [
+                      0.625072,
+                      0.494402,
+                      0.394838
+                  ],
+        "rough":  0.575,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/rough_linen_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/rough_linen_rough.jpg"
+    },
+    {
+        "name":  "Lino almohada__025",
+        "color":  [
+                      0.871062,
+                      0.863477,
+                      0.839191
+                  ],
+        "rough":  0.575,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/rough_linen_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/rough_linen_rough.jpg"
+    },
+    {
+        "name":  "Lino beige__026",
+        "color":  [
+                      0.819325,
+                      0.794575,
+                      0.718165
+                  ],
+        "rough":  0.575,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/rough_linen_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/rough_linen_rough.jpg"
+    },
+    {
+        "name":  "Cuenta madera__027",
+        "color":  [
+                      0.702053,
+                      0.627536,
+                      0.45895
+                  ],
+        "rough":  0.575,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Cuerda crudo__028",
+        "color":  [
+                      0.927769,
+                      0.914861,
+                      0.863126
+                  ],
+        "rough":  0.575,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Lino rosa palo__029",
+        "color":  [
+                      0.622234,
+                      0.487572,
+                      0.43483
+                  ],
+        "rough":  0.575,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/rough_linen_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/rough_linen_rough.jpg"
+    },
+    {
+        "name":  "Bordado palmera__030",
+        "color":  [
+                      0.877291,
+                      0.842693,
+                      0.745162
+                  ],
+        "rough":  0.575,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Borla crema__031",
+        "color":  [
+                      0.89756,
+                      0.872543,
+                      0.748923
+                  ],
+        "rough":  0.575,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Carcasa TV negra__032",
+        "color":  [
+                      0.0631167,
+                      0.0628506,
+                      0.0695672
+                  ],
+        "rough":  0.405,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Pantalla TV apagada__033",
+        "color":  [
+                      0.0334472,
+                      0.0351771,
+                      0.0454464
+                  ],
+        "rough":  0.1925,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Bambu tostado E__034",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.6175,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Bambu_E_tostado_color.jpg",
+        "ru":  0.595532,
+        "rv":  0.595532,
+        "rot":  0.0,
+        "nor":  "tex/bamboo_veneer_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/bamboo_veneer_rough.jpg"
+    },
+    {
+        "name":  "Bambu nudo__035",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.6175,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Bambu_nudo_color.jpg",
+        "ru":  0.595532,
+        "rv":  0.595532,
+        "rot":  0.0,
+        "nor":  "tex/bamboo_veneer_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/bamboo_veneer_rough.jpg"
+    },
+    {
+        "name":  "Bambu natural C__036",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.6175,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Bambu_C_color.jpg",
+        "ru":  0.595532,
+        "rv":  0.595532,
+        "rot":  0.0,
+        "nor":  "tex/bamboo_veneer_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/bamboo_veneer_rough.jpg"
+    },
+    {
+        "name":  "Bambu natural A__037",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.6175,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Bambu_A_color.jpg",
+        "ru":  0.595532,
+        "rv":  0.595532,
+        "rot":  0.0,
+        "nor":  "tex/bamboo_veneer_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/bamboo_veneer_rough.jpg"
+    },
+    {
+        "name":  "Bambu natural B__038",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.6175,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Bambu_B_color.jpg",
+        "ru":  0.595532,
+        "rv":  0.595532,
+        "rot":  0.0,
+        "nor":  "tex/bamboo_veneer_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/bamboo_veneer_rough.jpg"
+    },
+    {
+        "name":  "Bambu natural D__039",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.6175,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Bambu_D_color.jpg",
+        "ru":  0.595532,
+        "rv":  0.595532,
+        "rot":  0.0,
+        "nor":  "tex/bamboo_veneer_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/bamboo_veneer_rough.jpg"
+    },
+    {
+        "name":  "Roble miel vertical - Valet__040",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.6175,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Roble_miel_vertical_2K.jpg",
+        "ru":  0.552993,
+        "rv":  0.552993,
+        "rot":  0.0,
+        "nor":  "tex/oak_veneer_01_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/oak_veneer_01_rough.jpg"
+    },
+    {
+        "name":  "Fondo techo bambu oscuro__041",
+        "color":  [
+                      0.18045,
+                      0.15224,
+                      0.109219
+                  ],
+        "rough":  0.6175,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/bamboo_veneer_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/bamboo_veneer_rough.jpg"
+    },
+    {
+        "name":  "Rattan tejido__042",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.6175,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Ratan_lampara_color.jpg",
+        "ru":  1.54838,
+        "rv":  1.54838,
+        "rot":  0.0
+    },
+    {
+        "name":  "Rattan borde__043",
+        "color":  [
+                      0.516707,
+                      0.432875,
+                      0.283661
+                  ],
+        "rough":  0.6175,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Metal negro mate (2)__044",
+        "color":  [
+                      0.0705882,
+                      0.0705882,
+                      0.0705882
+                  ],
+        "rough":  0.45,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/metal_plate_02_nor.jpg",
+        "nu":  0.01,
+        "nv":  0.01,
+        "rmap":  "tex/metal_plate_02_rough.jpg"
+    },
+    {
+        "name":  "Vidrio opal blanco__045",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.0,
+        "metal":  0.0,
+        "trans":  1.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "glass":  true
+    },
+    {
+        "name":  "00 - METAL DO CABIDE__046",
+        "color":  [
+                      0.784314,
+                      0.784314,
+                      0.803922
+                  ],
+        "rough":  0.5,
+        "metal":  1.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/metal_plate_02_nor.jpg",
+        "nu":  0.01,
+        "nv":  0.01,
+        "rmap":  "tex/metal_plate_02_rough.jpg"
+    },
+    {
+        "name":  "plastic orange__047",
+        "color":  [
+                      0.680383,
+                      0.434346,
+                      0.280431
+                  ],
+        "rough":  0.575,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Tela rayas amarillo blanco__048",
+        "color":  [
+                      0.862843,
+                      0.840221,
+                      0.656151
+                  ],
+        "rough":  0.9,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "arch49_aluminium__049",
+        "color":  [
+                      0.313726,
+                      0.313726,
+                      0.313726
+                  ],
+        "rough":  0.575,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Madera haya - Gancho__050",
+        "color":  [
+                      0.615261,
+                      0.527438,
+                      0.371119
+                  ],
+        "rough":  0.7025,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Azulejo terracota vertical 7,5x30 (cerámica mate)__051",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.3625,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/terracota_vertical_hd2.jpg",
+        "ru":  0.645161,
+        "rv":  0.645161,
+        "rot":  0.0
+    },
+    {
+        "name":  "Azulejo terracota vertical nicho__052",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.3625,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/terracota_vertical_hd2.jpg",
+        "ru":  0.645161,
+        "rv":  0.645161,
+        "rot":  0.0
+    },
+    {
+        "name":  "Azulejo terracota vertical nicho base__053",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.3625,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/terracota_vertical_hd2.jpg",
+        "ru":  0.645161,
+        "rv":  0.645161,
+        "rot":  0.0
+    },
+    {
+        "name":  "Latón cepillado (perfil remate)__054",
+        "color":  [
+                      0.784314,
+                      0.627451,
+                      0.352941
+                  ],
+        "rough":  0.3,
+        "metal":  1.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Estuco gris llaneado - Muros baño__055",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.8725,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/estuco_gris_llaneado.jpg",
+        "ru":  0.645161,
+        "rv":  0.645161,
+        "rot":  0.0,
+        "nor":  "tex/plastered_wall_04_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/plastered_wall_04_rough.jpg"
+    },
+    {
+        "name":  "Nogal oscuro - Camarote nogal__056",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.6175,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Nogal_vertical_4K_Color.jpg",
+        "ru":  0.595532,
+        "rv":  0.595532,
+        "rot":  0.0,
+        "nor":  "tex/natural_walnut_veneer_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/natural_walnut_veneer_rough.jpg"
+    },
+    {
+        "name":  "Madera abedul - Cajones mueble__057",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.6175,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/madera_abedul_cajones.jpg",
+        "ru":  1.10599,
+        "rv":  1.10599,
+        "rot":  0.0
+    },
+    {
+        "name":  "Acero galvanizado - Correderas__058",
+        "color":  [
+                      0.784314,
+                      0.784314,
+                      0.803922
+                  ],
+        "rough":  0.5,
+        "metal":  1.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/metal_plate_02_nor.jpg",
+        "nu":  0.01,
+        "nv":  0.01,
+        "rmap":  "tex/metal_plate_02_rough.jpg"
+    },
+    {
+        "name":  "Mármol blanco veteado - Mesón lavamanos__059",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.3625,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/marmol_blanco_veteado.jpg",
+        "ru":  0.595532,
+        "rv":  0.595532,
+        "rot":  0.0
+    },
+    {
+        "name":  "Cerámica esmaltada arena tono 0 - Lavamanos__060",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.3625,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/esmalte_arena_t0.jpg",
+        "ru":  4.30108,
+        "rv":  4.30108,
+        "rot":  0.0
+    },
+    {
+        "name":  "Cerámica esmaltada arena tono 1 - Lavamanos__061",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.3625,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/esmalte_arena_t1.jpg",
+        "ru":  4.30108,
+        "rv":  4.30108,
+        "rot":  0.0
+    },
+    {
+        "name":  "Cerámica esmaltada arena tono 4 - Lavamanos__062",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.3625,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/esmalte_arena_t4.jpg",
+        "ru":  4.30108,
+        "rv":  4.30108,
+        "rot":  0.0
+    },
+    {
+        "name":  "Cerámica esmaltada arena tono 2 - Lavamanos__063",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.3625,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/esmalte_arena_t2.jpg",
+        "ru":  4.30108,
+        "rv":  4.30108,
+        "rot":  0.0
+    },
+    {
+        "name":  "Desagüe interior oscuro__064",
+        "color":  [
+                      0.126707,
+                      0.11859,
+                      0.107737
+                  ],
+        "rough":  0.745,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Latón dorado pulido - Grifería__065",
+        "color":  [
+                      0.784314,
+                      0.627451,
+                      0.352941
+                  ],
+        "rough":  0.3,
+        "metal":  1.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Respaldo espejo oscuro__066",
+        "color":  [
+                      0.960784,
+                      0.960784,
+                      0.960784
+                  ],
+        "rough":  0.02,
+        "metal":  1.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Bronce cepillado - Marco espejo__067",
+        "color":  [
+                      0.784314,
+                      0.627451,
+                      0.352941
+                  ],
+        "rough":  0.3,
+        "metal":  1.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Espejo plateado - Vidrio__068",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.0,
+        "metal":  0.0,
+        "trans":  1.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "glass":  true
+    },
+    {
+        "name":  "Porcelana sanitaria blanca - Inodoro__069",
+        "color":  [
+                      0.964334,
+                      0.9646,
+                      0.957884
+                  ],
+        "rough":  0.218,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Vidrio templado transparente - Mampara__070",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.0,
+        "metal":  0.0,
+        "trans":  1.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "glass":  true
+    },
+    {
+        "name":  "Oro pulido brillante - Ducha__071",
+        "color":  [
+                      0.784314,
+                      0.627451,
+                      0.352941
+                  ],
+        "rough":  0.3,
+        "metal":  1.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Caucho negro - boquillas ducha__072",
+        "color":  [
+                      0.15742,
+                      0.157021,
+                      0.167096
+                  ],
+        "rough":  0.83,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Aluminio 1__073",
+        "color":  [
+                      0.784314,
+                      0.784314,
+                      0.803922
+                  ],
+        "rough":  0.5,
+        "metal":  1.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/metal_plate_02_nor.jpg",
+        "nu":  0.01,
+        "nv":  0.01,
+        "rmap":  "tex/metal_plate_02_rough.jpg"
+    },
+    {
+        "name":  "LED calido - Repisa__074",
+        "color":  [
+                      0.964483,
+                      0.928821,
+                      0.804229
+                  ],
+        "rough":  0.745,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  1.0,
+        "emisColor":  [
+                          1.0,
+                          0.784314,
+                          0.54902
+                      ]
+    },
+    {
+        "name":  "Acc baño - Toalla rizo blanca__075",
+        "color":  [
+                      0.858967,
+                      0.855241,
+                      0.84142
+                  ],
+        "rough":  0.8725,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Acc baño - Carton tubo__076",
+        "color":  [
+                      0.643687,
+                      0.593388,
+                      0.460718
+                  ],
+        "rough":  0.8725,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Acc baño - Papel higienico gofrado__077",
+        "color":  [
+                      0.929412,
+                      0.929412,
+                      0.929412
+                  ],
+        "rough":  0.8725,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Acc baño - Madera interior clara__078",
+        "color":  [
+                      0.702425,
+                      0.627641,
+                      0.465772
+                  ],
+        "rough":  0.6175,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Acc baño - Etiqueta blanca__079",
+        "color":  [
+                      0.96226,
+                      0.960796,
+                      0.94381
+                  ],
+        "rough":  0.8725,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Acc baño - Jabon crema__080",
+        "color":  [
+                      0.917851,
+                      0.903213,
+                      0.841209
+                  ],
+        "rough":  0.8725,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Acc baño - Tinta negra__081",
+        "color":  [
+                      0.117647,
+                      0.117647,
+                      0.117647
+                  ],
+        "rough":  0.8725,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Acc baño - Negro mate__082",
+        "color":  [
+                      0.101961,
+                      0.101961,
+                      0.101961
+                  ],
+        "rough":  0.8725,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Acc baño - Vidrio verde oliva__083",
+        "color":  [
+                      0.36,
+                      0.55,
+                      0.27
+                  ],
+        "rough":  0.06,
+        "metal":  0.0,
+        "trans":  1,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "glass":  true
+    },
+    {
+        "name":  "Jarrón - Vidrio verde reciclado (visible)__084",
+        "color":  [
+                      0.36,
+                      0.55,
+                      0.27
+                  ],
+        "rough":  0.06,
+        "metal":  0.0,
+        "trans":  1,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "glass":  true
+    },
+    {
+        "name":  "Jarrón - Vidrio verde oscuro__085",
+        "color":  [
+                      0.36,
+                      0.55,
+                      0.27
+                  ],
+        "rough":  0.06,
+        "metal":  0.0,
+        "trans":  1,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "glass":  true
+    },
+    {
+        "name":  "Jarrón - Hoja eucalipto 1__086",
+        "color":  [
+                      0.485824,
+                      0.5308,
+                      0.474239
+                  ],
+        "rough":  0.83,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Jarrón - Tallo eucalipto__087",
+        "color":  [
+                      0.306596,
+                      0.236072,
+                      0.182445
+                  ],
+        "rough":  0.9,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Jarrón - Hoja eucalipto 3__088",
+        "color":  [
+                      0.526299,
+                      0.56675,
+                      0.516517
+                  ],
+        "rough":  0.83,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Jarrón - Hoja eucalipto 2__089",
+        "color":  [
+                      0.448869,
+                      0.495442,
+                      0.452509
+                  ],
+        "rough":  0.83,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Nogal 4K - Puerta veta vertical__090",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.6175,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Nogal_vertical_4K_Color.jpg",
+        "ru":  0.645161,
+        "rv":  0.645161,
+        "rot":  0.0,
+        "nor":  "tex/natural_walnut_veneer_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/natural_walnut_veneer_rough.jpg"
+    },
+    {
+        "name":  "Terracota celosía tono 1__091",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.9,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/terracota_celosia_t0.jpg",
+        "ru":  2.58064,
+        "rv":  2.58064,
+        "rot":  0.0,
+        "nor":  "tex/concrete_floor_02_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/concrete_floor_02_rough.jpg"
+    },
+    {
+        "name":  "Terracota celosía tono 2__092",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.9,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/terracota_celosia_t1.jpg",
+        "ru":  2.58064,
+        "rv":  2.58064,
+        "rot":  0.0,
+        "nor":  "tex/concrete_floor_02_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/concrete_floor_02_rough.jpg"
+    },
+    {
+        "name":  "Terracota celosía tono 3__093",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.9,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/terracota_celosia_t2.jpg",
+        "ru":  2.58064,
+        "rv":  2.58064,
+        "rot":  0.0,
+        "nor":  "tex/concrete_floor_02_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/concrete_floor_02_rough.jpg"
+    },
+    {
+        "name":  "Mortero celosía__094",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.9,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/mortero_celosia2.jpg",
+        "ru":  2.58064,
+        "rv":  2.58064,
+        "rot":  0.0
+    },
+    {
+        "name":  "Rejilla lino natural - Mueble TV__095",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.9,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/su_Tejido_de_lino_natural.jpg",
+        "ru":  12.9032,
+        "rv":  12.9032,
+        "rot":  0.0,
+        "nor":  "tex/rough_linen_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/rough_linen_rough.jpg"
+    },
+    {
+        "name":  "Papel (hojas) - Mueble TV__096",
+        "color":  [
+                      0.913414,
+                      0.902768,
+                      0.847869
+                  ],
+        "rough":  0.7025,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Latón cepillado - Mueble TV__097",
+        "color":  [
+                      0.784314,
+                      0.627451,
+                      0.352941
+                  ],
+        "rough":  0.3,
+        "metal":  1.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Tapa libro 245-244-240 - Mueble TV__098",
+        "color":  [
+                      0.958524,
+                      0.956927,
+                      0.943299
+                  ],
+        "rough":  0.7875,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Nogal macizo - Mueble TV__099",
+        "color":  [
+                      1,
+                      1,
+                      1
+                  ],
+        "rough":  0.55,
+        "metal":  0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Nogal_vertical_4K_Color.jpg",
+        "ru":  1.2,
+        "rv":  1.2,
+        "rot":  0,
+        "nor":  "tex/natural_walnut_veneer_nor.jpg",
+        "nu":  0.3,
+        "nv":  0.3
+    },
+    {
+        "name":  "Tapa libro 196-92-62 - Mueble TV__100",
+        "color":  [
+                      0.605258,
+                      0.38783,
+                      0.266861
+                  ],
+        "rough":  0.7875,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Tapa libro 60-70-78 - Mueble TV__101",
+        "color":  [
+                      0.251953,
+                      0.272179,
+                      0.30099
+                  ],
+        "rough":  0.7875,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Tapa libro 230-228-222 - Mueble TV__102",
+        "color":  [
+                      0.897811,
+                      0.894352,
+                      0.873813
+                  ],
+        "rough":  0.7875,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Tapa libro 210-206-198 - Mueble TV__103",
+        "color":  [
+                      0.815974,
+                      0.808522,
+                      0.780878
+                  ],
+        "rough":  0.7875,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Tapa libro 120-140-118 - Mueble TV__104",
+        "color":  [
+                      0.496846,
+                      0.542354,
+                      0.47236
+                  ],
+        "rough":  0.7875,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Control remoto Material1 - Mueble TV__105",
+        "color":  [
+                      0.109804,
+                      0.109804,
+                      0.109804
+                  ],
+        "rough":  0.7875,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Control remoto Material - Mueble TV__106",
+        "color":  [
+                      0.878431,
+                      0.878431,
+                      0.878431
+                  ],
+        "rough":  0.7875,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Control remoto Material2 - Mueble TV__107",
+        "color":  [
+                      0.447059,
+                      0.447059,
+                      0.447059
+                  ],
+        "rough":  0.7875,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Metal bronce viejo - Mueble TV__108",
+        "color":  [
+                      0.784314,
+                      0.627451,
+                      0.352941
+                  ],
+        "rough":  0.3,
+        "metal":  1.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/metal_plate_02_nor.jpg",
+        "nu":  0.01,
+        "nv":  0.01,
+        "rmap":  "tex/metal_plate_02_rough.jpg"
+    },
+    {
+        "name":  "Madera encalada - Mueble TV__109",
+        "color":  [
+                      1,
+                      1,
+                      1
+                  ],
+        "rough":  0.55,
+        "metal":  0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Nogal_vertical_4K_Color.jpg",
+        "ru":  1.2,
+        "rv":  1.2,
+        "rot":  0,
+        "nor":  "tex/natural_walnut_veneer_nor.jpg",
+        "nu":  0.3,
+        "nv":  0.3
+    },
+    {
+        "name":  "Talla encalada - Mueble TV__110",
+        "color":  [
+                      0.846745,
+                      0.818801,
+                      0.769064
+                  ],
+        "rough":  0.7875,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Talla clara - Mueble TV__111",
+        "color":  [
+                      0.725091,
+                      0.672663,
+                      0.593726
+                  ],
+        "rough":  0.7875,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Talla media - Mueble TV__112",
+        "color":  [
+                      0.589524,
+                      0.504096,
+                      0.395182
+                  ],
+        "rough":  0.7875,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Talla surco - Mueble TV__113",
+        "color":  [
+                      0.377472,
+                      0.299496,
+                      0.218225
+                  ],
+        "rough":  0.7875,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Tallo de palma seco - Mueble TV__114",
+        "color":  [
+                      0.707295,
+                      0.63464,
+                      0.419039
+                  ],
+        "rough":  0.7875,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Vidrio oliva - Jarrón__115",
+        "color":  [
+                      0.36,
+                      0.55,
+                      0.27
+                  ],
+        "rough":  0.06,
+        "metal":  0.0,
+        "trans":  1,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "glass":  true
+    },
+    {
+        "name":  "Fibra de palma seca clara - Mueble TV__116",
+        "color":  [
+                      0.769009,
+                      0.704339,
+                      0.502948
+                  ],
+        "rough":  0.7875,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Fibra de palma seca media - Mueble TV__117",
+        "color":  [
+                      0.665788,
+                      0.588343,
+                      0.385786
+                  ],
+        "rough":  0.7875,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Fibra de palma seca tostada - Mueble TV__118",
+        "color":  [
+                      0.561907,
+                      0.479406,
+                      0.29661
+                  ],
+        "rough":  0.7875,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Rejilla ratán cannage - Armario escritorio__119",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.8725,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/su_Rejilla_de_rat_n__cannage_.jpg",
+        "ru":  14.8883,
+        "rv":  14.8883,
+        "rot":  0.0
+    },
+    {
+        "name":  "Latón envejecido - Armario escritorio__120",
+        "color":  [
+                      0.784314,
+                      0.627451,
+                      0.352941
+                  ],
+        "rough":  0.3,
+        "metal":  1.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Vidrio verde oscuro - Jarrón bajo__121",
+        "color":  [
+                      0.36,
+                      0.55,
+                      0.27
+                  ],
+        "rough":  0.06,
+        "metal":  0.0,
+        "trans":  1,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "glass":  true
+    },
+    {
+        "name":  "Vidrio verde reciclado - Jarrón bajo__122",
+        "color":  [
+                      0.36,
+                      0.55,
+                      0.27
+                  ],
+        "rough":  0.06,
+        "metal":  0.0,
+        "trans":  1,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "glass":  true
+    },
+    {
+        "name":  "Pátina blanca (vetas talladas) - Mueble TV__123",
+        "color":  [
+                      0.929843,
+                      0.918666,
+                      0.8772
+                  ],
+        "rough":  0.7875,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Alambre de acero - Mueble TV__124",
+        "color":  [
+                      0.784314,
+                      0.784314,
+                      0.803922
+                  ],
+        "rough":  0.5,
+        "metal":  1.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/metal_plate_02_nor.jpg",
+        "nu":  0.01,
+        "nv":  0.01,
+        "rmap":  "tex/metal_plate_02_rough.jpg"
+    },
+    {
+        "name":  "Madera tallada encalada - Figuras__125",
+        "color":  [
+                      0.796843,
+                      0.732306,
+                      0.581483
+                  ],
+        "rough":  0.83,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Material1 - Mueble TV__126",
+        "color":  [
+                      1,
+                      1,
+                      1
+                  ],
+        "rough":  0.55,
+        "metal":  0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Nogal_vertical_4K_Color.jpg",
+        "ru":  1.2,
+        "rv":  1.2,
+        "rot":  0,
+        "nor":  "tex/natural_walnut_veneer_nor.jpg",
+        "nu":  0.3,
+        "nv":  0.3
+    },
+    {
+        "name":  "Material4 - Mueble TV__127",
+        "color":  [
+                      1,
+                      1,
+                      1
+                  ],
+        "rough":  0.55,
+        "metal":  0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Nogal_vertical_4K_Color.jpg",
+        "ru":  1.2,
+        "rv":  1.2,
+        "rot":  0,
+        "nor":  "tex/natural_walnut_veneer_nor.jpg",
+        "nu":  0.3,
+        "nv":  0.3
+    },
+    {
+        "name":  "Color M01 - Mueble TV__128",
+        "color":  [
+                      1,
+                      1,
+                      1
+                  ],
+        "rough":  0.55,
+        "metal":  0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Nogal_vertical_4K_Color.jpg",
+        "ru":  1.2,
+        "rv":  1.2,
+        "rot":  0,
+        "nor":  "tex/natural_walnut_veneer_nor.jpg",
+        "nu":  0.3,
+        "nv":  0.3
+    },
+    {
+        "name":  "Color M04 - Mueble TV__129",
+        "color":  [
+                      1,
+                      1,
+                      1
+                  ],
+        "rough":  0.55,
+        "metal":  0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Nogal_vertical_4K_Color.jpg",
+        "ru":  1.2,
+        "rv":  1.2,
+        "rot":  0,
+        "nor":  "tex/natural_walnut_veneer_nor.jpg",
+        "nu":  0.3,
+        "nv":  0.3
+    },
+    {
+        "name":  "Color C05 - Mueble TV__130",
+        "color":  [
+                      1,
+                      1,
+                      1
+                  ],
+        "rough":  0.55,
+        "metal":  0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Nogal_vertical_4K_Color.jpg",
+        "ru":  1.2,
+        "rv":  1.2,
+        "rot":  0,
+        "nor":  "tex/natural_walnut_veneer_nor.jpg",
+        "nu":  0.3,
+        "nv":  0.3
+    },
+    {
+        "name":  "Color M08 - Mueble TV__131",
+        "color":  [
+                      1,
+                      1,
+                      1
+                  ],
+        "rough":  0.55,
+        "metal":  0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Nogal_vertical_4K_Color.jpg",
+        "ru":  1.2,
+        "rv":  1.2,
+        "rot":  0,
+        "nor":  "tex/natural_walnut_veneer_nor.jpg",
+        "nu":  0.3,
+        "nv":  0.3
+    },
+    {
+        "name":  "Tela bouclé beige - Silla Jeanneret__132",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.9,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/su_Tela_boucle_beige.jpg",
+        "ru":  11.0599,
+        "rv":  11.0599,
+        "rot":  0.0
+    },
+    {
+        "name":  "Topes fieltro - Silla Jeanneret__133",
+        "color":  [
+                      0.179419,
+                      0.159193,
+                      0.130383
+                  ],
+        "rough":  0.9,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Lámpara Ceren - Vidrio esmerilado (bombilla)__134",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.0,
+        "metal":  0.0,
+        "trans":  1.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "glass":  true
+    },
+    {
+        "name":  "Lámpara Ceren - Cerámica esmaltada verde (Ceren)__135",
+        "color":  [
+                      0.153811,
+                      0.20065,
+                      0.097073
+                  ],
+        "rough":  0.235,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Lámpara Ceren - Esmalte verde oliva (remate)__136",
+        "color":  [
+                      0.411434,
+                      0.434587,
+                      0.281661
+                  ],
+        "rough":  0.2775,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Lámpara Ceren - Cerámica sin esmaltar (pie)__137",
+        "color":  [
+                      0.675457,
+                      0.660287,
+                      0.611716
+                  ],
+        "rough":  0.9,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Lámpara Ceren - Baquelita negra__138",
+        "color":  [
+                      0.118019,
+                      0.117753,
+                      0.124469
+                  ],
+        "rough":  0.49,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Lámpara Ceren - Esmalte crema interior pantalla__139",
+        "color":  [
+                      0.862865,
+                      0.841042,
+                      0.744677
+                  ],
+        "rough":  0.405,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Plantas - Sustrato superficie__140",
+        "color":  [
+                      0.731222,
+                      0.693697,
+                      0.562194
+                  ],
+        "rough":  0.83,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Plantas - Jacinto de agua tejido__141",
+        "color":  [
+                      0.587197,
+                      0.54528,
+                      0.416747
+                  ],
+        "rough":  0.8725,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Plantas - Espadice crema__142",
+        "color":  [
+                      0.884598,
+                      0.870492,
+                      0.687201
+                  ],
+        "rough":  0.83,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Plantas - Espata blanca__143",
+        "color":  [
+                      0.920299,
+                      0.924424,
+                      0.874244
+                  ],
+        "rough":  0.66,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Plantas - Jacinto interior__144",
+        "color":  [
+                      0.42445,
+                      0.373885,
+                      0.247932
+                  ],
+        "rough":  0.9,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Plantas - Sustrato piedrilla__145",
+        "color":  [
+                      0.731222,
+                      0.693697,
+                      0.562194
+                  ],
+        "rough":  0.83,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Plantas - Tallo verde planta__146",
+        "color":  [
+                      0.401675,
+                      0.454368,
+                      0.310881
+                  ],
+        "rough":  0.83,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Plantas - Hoja espatifilo__147",
+        "color":  [
+                      0.189812,
+                      0.28442,
+                      0.161613
+                  ],
+        "rough":  0.49,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Plantas - Hoja palma rhapis__148",
+        "color":  [
+                      0.204866,
+                      0.275789,
+                      0.15756
+                  ],
+        "rough":  0.6175,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Plantas - Cana rhapis__149",
+        "color":  [
+                      0.324577,
+                      0.29344,
+                      0.216447
+                  ],
+        "rough":  0.83,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Persiana - Bambu cedro cabezal__150",
+        "color":  [
+                      0.398772,
+                      0.322392,
+                      0.200822
+                  ],
+        "rough":  0.7025,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/bamboo_veneer_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/bamboo_veneer_rough.jpg"
+    },
+    {
+        "name":  "Persiana - Hilo urdimbre bambu__151",
+        "color":  [
+                      0.339662,
+                      0.288033,
+                      0.188946
+                  ],
+        "rough":  0.9,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/bamboo_veneer_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/bamboo_veneer_rough.jpg"
+    },
+    {
+        "name":  "Persiana - Madera tirador__152",
+        "color":  [
+                      0.342839,
+                      0.274443,
+                      0.167084
+                  ],
+        "rough":  0.6175,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Persiana - Bambu cedro tablilla__153",
+        "color":  [
+                      0.431547,
+                      0.346917,
+                      0.217853
+                  ],
+        "rough":  0.66,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "nor":  "tex/bamboo_veneer_nor.jpg",
+        "nu":  0.304878,
+        "nv":  0.304878,
+        "rmap":  "tex/bamboo_veneer_rough.jpg"
+    },
+    {
+        "name":  "Persiana - Cordon algodon crudo__154",
+        "color":  [
+                      0.809365,
+                      0.779292,
+                      0.675433
+                  ],
+        "rough":  0.9,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Guardaescoba piso rústico terracota - Habitación__155",
+        "color":  [
+                      1.0,
+                      1.0,
+                      1.0
+                  ],
+        "rough":  0.813,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ],
+        "map":  "tex/Piso_rustico_2K.jpg",
+        "ru":  0.229391,
+        "rv":  0.229391,
+        "rot":  28.4,
+        "nor":  "tex/floor_tiles_06_nor.jpg",
+        "nu":  0.229391,
+        "nv":  0.229391,
+        "rmap":  "tex/floor_tiles_06_rough.jpg"
+    },
+    {
+        "name":  "Placa eléctrica - marco champán__156",
+        "color":  [
+                      0.751002,
+                      0.695647,
+                      0.528811
+                  ],
+        "rough":  0.32,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Placa eléctrica - blanco brillante__157",
+        "color":  [
+                      0.962445,
+                      0.960849,
+                      0.947221
+                  ],
+        "rough":  0.2775,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    },
+    {
+        "name":  "Placa eléctrica - negro__158",
+        "color":  [
+                      0.0866461,
+                      0.08638,
+                      0.0930966
+                  ],
+        "rough":  0.575,
+        "metal":  0.0,
+        "trans":  0.0,
+        "emis":  0.0,
+        "emisColor":  [
+                          1.0,
+                          1.0,
+                          1.0
+                      ]
+    }
+]
