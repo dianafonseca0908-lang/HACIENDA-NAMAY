@@ -18,6 +18,8 @@
   html, body { height: 100%; background: #14130f; color: var(--cream); font-family: "Manrope", system-ui, -apple-system, sans-serif; overflow: hidden; touch-action: none; }
   body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
   canvas { display: block; }
+  body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.22) 100%); opacity: 0; transition: opacity .4s; }
+  body.novig::after { opacity: 1; }
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
   button:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
   svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -226,7 +228,8 @@ const MOBILE = TOUCH || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAg
 const QUALITY = {
   // ultra: supermuestreo (se dibuja por encima de la resolución de la pantalla), sombras 8K y oclusión con más muestras
   ultra:  { pr: Math.min(devicePixelRatio * 1.75, 3),  shadow: 8192, composer: true,  ao: 24, label: "Calidad ultra" },
-  alta:   { pr: MOBILE ? Math.min(devicePixelRatio, 1.5) : Math.min(devicePixelRatio * 1.25, 2), shadow: 4096, composer: true, ao: 16, label: "Calidad alta" },
+  alta:   MOBILE ? { pr: Math.min(devicePixelRatio, 1.25), shadow: 2048, composer: false, ao: 0, label: "Calidad alta" }
+                 : { pr: Math.min(devicePixelRatio * 1.25, 2), shadow: 4096, composer: true, ao: 16, label: "Calidad alta" },
   ligera: { pr: Math.min(devicePixelRatio, 1.3),       shadow: 2048, composer: false, ao: 0,  label: "Calidad ligera" }
 };
 let quality = "alta";   // calidad completa por defecto en todos los equipos (la resolución se adapta sola si hace falta)
@@ -356,13 +359,14 @@ function shrink(t) {
 }
 // la transmisión (vidrio, hojas a contraluz) obliga a dibujar la escena dos veces: en "ligera" se sustituye por transparencia simple
 const transmissive = [];
+const lowCost = () => quality === "ligera" || (MOBILE && quality !== "ultra");
 function transmissiveMat(m, lightOpacity) {
   transmissive.push({ m, t: m.transmission, opacity: m.opacity, lightOpacity });
-  if (quality === "ligera") { m.transmission = 0; m.opacity = lightOpacity; }
+  if (lowCost()) { m.transmission = 0; m.opacity = lightOpacity; }
   return m;
 }
 function applyTransmission() {
-  transmissive.forEach(e => { const lo = quality === "ligera"; e.m.transmission = lo ? 0 : e.t; e.m.opacity = lo ? e.lightOpacity : e.opacity; e.m.needsUpdate = true; });
+  transmissive.forEach(e => { const lo = lowCost(); e.m.transmission = lo ? 0 : e.t; e.m.opacity = lo ? e.lightOpacity : e.opacity; e.m.needsUpdate = true; });
 }
 function shrinkMaterialMaps(m) {
   for (const k of ["map", "normalMap", "roughnessMap", "metalnessMap", "bumpMap", "alphaMap", "aoMap", "emissiveMap"]) if (m[k]) { shrink(m[k]); m[k].anisotropy = Math.min(m[k].anisotropy || 1, ANISO_MAX); }
@@ -981,7 +985,7 @@ function plantAt(dir, file, spots, targetH) {
   // (vegetación fuera de la jardinera retirada) plantAt("island_tree_02", "island_tree_02_2k.fbx", [[D, -1.0, 7.0, 1.0, 0.5, [-3.6, -2.0]], [W, 6.5, 2.5, 0.85, 2.1, [-3.6, -2.0]]], 7.5);
 }
 // techo de bambú (cañas reales) en archivo aparte
-loader.load("techo_bambu.glb", (g) => {
+loader.load(MOBILE ? "techo_bambu_m.glb" : "techo_bambu.glb", (g) => {
   const r = g.scene;
   r.position.set(-ORIGIN.x / 100, -ORIGIN.z / 100, ORIGIN.y / 100);
   r.traverse(o => { if (o.isMesh) { const mm = Array.isArray(o.material) ? o.material.map(m => matFor(m.name) || m) : (matFor(o.material.name) || o.material); o.material = mm; o.castShadow = true; o.receiveShadow = true; } });
@@ -1028,6 +1032,7 @@ loader.load("habitacion.glb", (gltf) => {
   setTimeout(upgradeTextures, 300);   // en ordenador las texturas pasan a 2K–4K justo después de entrar
   loadContext();
   applyLighting();
+  try { renderer.compileAsync(scene, camera).catch(() => {}); } catch (e) {}
   ready = true;
   loadTxt.textContent = "Listo";
   goBtn.textContent = "Entrar a la habitación";
@@ -1241,8 +1246,8 @@ function applyLighting() {
   warm.forEach(w => w.l.intensity = w.base * (isDay ? L.lamparas : L.lamparasNoche));
   leds.forEach(w => w.l.intensity = w.base * L.led);
   // cada luz encendida cuesta en todos los materiales: se quitan las que no aportan (focos del jardín de día; en ligera, lámparas y LED de día)
-  const lite = quality === "ligera";
-  warm.forEach(w => w.l.visible = w.l.intensity > 0.02 && !(lite && isDay));
+  const lite = lowCost();
+  warm.forEach(w => w.l.visible = w.l.intensity > 0.02 && !(lite && isDay && L.lamparas < 1.5));
   leds.forEach(w => w.l.visible = w.l.intensity > 0.02 && !(w.garden && isDay) && !(lite && isDay));
   shadowDirty = true;
   bulbs.forEach(b => b.visible = !isDay || L.lamparas > 1.5);
@@ -1346,7 +1351,7 @@ function setQuality(q, user) {
   const changed = q !== quality; quality = q;
   document.querySelectorAll("#quality button").forEach(x => x.classList.toggle("on", x.dataset.v === q));
   document.getElementById("qLbl").textContent = { ligera: "Ligera", alta: "Alta", ultra: "Ultra" }[q];
-  useComposer = QUALITY[q].composer;
+  useComposer = QUALITY[q].composer; document.body.classList.toggle("novig", !useComposer);
   const s = Math.min(QUALITY[q].shadow, renderer.capabilities.maxTextureSize);
   if (QUALITY[q].ao) gtao.updateGtaoMaterial({ samples: QUALITY[q].ao });
   if (sun.shadow.mapSize.x !== s) { sun.shadow.mapSize.set(s, s); sun.shadow.map?.dispose(); sun.shadow.map = null; }
@@ -1539,11 +1544,11 @@ let fpsT = 0, fpsN = 0, fpsGood = 0;
 const AUTO_TEST = new URLSearchParams(location.search).has("auto");
 function adaptResolution(rawDt) {
   fpsT += rawDt; fpsN++;
-  if (fpsT < 2) return;
+  if (fpsT < (MOBILE ? 1 : 2)) return;
   const fps = fpsN / fpsT; fpsT = 0; fpsN = 0;
   if (!ready || !start.classList.contains("hide") || document.hidden) return;
-  const minScale = quality === "alta" ? 0.6 : 0.5;
-  if (fps < 40 && prScale > minScale) { prScale = Math.max(minScale, prScale - 0.15); fpsGood = 0; applyPixelRatio(); }
+  const minScale = MOBILE ? 0.55 : quality === "alta" ? 0.6 : 0.5;
+  if (fps < (MOBILE ? 30 : 40) && prScale > minScale) { prScale = Math.max(minScale, prScale - (fps < 20 ? 0.25 : 0.15)); fpsGood = 0; applyPixelRatio(); }
   else if (fps > 56 && prScale < 1) { if (++fpsGood >= 2) { prScale = Math.min(1, prScale + 0.1); fpsGood = 0; applyPixelRatio(); } }
   else fpsGood = 0;
 }
@@ -1607,7 +1612,7 @@ function render(dt, t, run) {
   hintEl.textContent = TOUCH ? (door.open ? "Toca la puerta para cerrarla" : "Toca la puerta para abrirla")
                              : (door.open ? "Clic o E · cerrar puerta" : "Clic o E · abrir puerta del baño");
   // espejo: reflejo real solo cuando se está cerca (fuera de ese radio basta el reflejo del entorno)
-  if (mirrorRefl) { const nearM = camera.position.distanceTo(mirrorRefl.position) < 4; mirrorRefl.visible = nearM; mirrorMesh.visible = !nearM; }
+  if (mirrorRefl) { const nearM = camera.position.distanceTo(mirrorRefl.position) < (MOBILE ? 2.5 : 4); mirrorRefl.visible = nearM; mirrorMesh.visible = !nearM; }
   hintEl.style.opacity = near ? 1 : 0;
   if (DEBUG) DEBUG.textContent = `pies ${player.y.toFixed(2)} m · ojos ${eyeNow.toFixed(2)} m · dia=${isDay} sol=${sun.intensity.toFixed(2)} dir=${sunDir.x.toFixed(2)},${sunDir.y.toFixed(2)},${sunDir.z.toFixed(2)} puerta=${(door.openAngle*57.3).toFixed(0)}° · ${lastBlock}`;
   // balanceo de la cabeza al caminar
